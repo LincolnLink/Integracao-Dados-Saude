@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="IntegracaoDadosSaude.Api/IntegracaoDadosSaude.Api.csproj" />
+  <Project Path="IntegracaoDadosSaude.Application/IntegracaoDadosSaude.Application.csproj" />
+  <Project Path="IntegracaoDadosSaude.Domain/IntegracaoDadosSaude.Domain.csproj" />
+  <Project Path="IntegracaoDadosSaude.Infrastructure/IntegracaoDadosSaude.Infrastructure.csproj" />
+</Solution>

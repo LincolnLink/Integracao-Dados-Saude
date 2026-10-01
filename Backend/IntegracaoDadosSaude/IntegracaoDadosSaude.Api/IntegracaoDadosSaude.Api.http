@@ -1,0 +1,6 @@
+@IntegracaoDadosSaude.Api_HostAddress = http://localhost:5247
+
+GET {{IntegracaoDadosSaude.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
