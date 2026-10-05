@@ -10,4 +10,8 @@
     <ProjectReference Include="..\IntegracaoDadosSaude.Domain\IntegracaoDadosSaude.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Repositories\" />
+  </ItemGroup>
+
 </Project>

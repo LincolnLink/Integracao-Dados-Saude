@@ -1,0 +1,26 @@
+﻿namespace IntegracaoDadosSaude.Domain.Entities.Clinical
+{
+    public class Procedure
+    {
+        public Guid Id { get; set; }
+
+        public Guid PatientId { get; set; }
+        public Patient Patient { get; set; } = null!;
+
+        public Guid ProfessionalId { get; set; }
+        public Professional Professional { get; set; } = null!;
+
+        public Guid InstitutionId { get; set; }
+        public Institution Institution { get; set; } = null!;
+
+        public string Name { get; set; } = string.Empty;
+
+        public string? Description { get; set; }
+
+        public DateTime PerformedAt { get; set; }
+
+        public DateTime RecordedAt { get; set; } = DateTime.UtcNow;
+
+        public bool IsActive { get; set; } = true;
+    }
+}
