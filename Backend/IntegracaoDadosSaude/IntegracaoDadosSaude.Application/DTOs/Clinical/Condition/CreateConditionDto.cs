@@ -1,0 +1,15 @@
+﻿namespace IntegracaoDadosSaude.Application.DTOs.Clinical.Condition
+{
+    public class CreateConditionDto
+    {
+        public Guid PatientId { get; set; }
+
+        public Guid ProfessionalId { get; set; }
+
+        public Guid InstitutionId { get; set; }
+
+        public string Name { get; set; } = string.Empty;
+
+        public string? Description { get; set; }
+    }
+}
