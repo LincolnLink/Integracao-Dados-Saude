@@ -11,5 +11,7 @@
         public bool IsActive { get; set; } = true;
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        public ICollection<Professional> Professionals { get; set; } = new List<Professional>();
     }
 }

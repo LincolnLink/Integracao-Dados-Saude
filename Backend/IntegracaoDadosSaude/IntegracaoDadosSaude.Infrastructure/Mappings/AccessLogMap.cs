@@ -1,0 +1,56 @@
+﻿using IntegracaoDadosSaude.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace IntegracaoDadosSaude.Infrastructure.Mappings
+{
+    public class AccessLogMap : IEntityTypeConfiguration<AccessLog>
+    {
+        public void Configure(EntityTypeBuilder<AccessLog> builder)
+        {
+            builder.ToTable("AccessLogs");
+
+            builder.HasKey(x => x.Id);
+
+            builder.Property(x => x.Id)
+                .ValueGeneratedNever();
+
+            builder.HasOne(x => x.Patient)
+                .WithMany()
+                .HasForeignKey(x => x.PatientId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasOne(x => x.Professional)
+                .WithMany()
+                .HasForeignKey(x => x.ProfessionalId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasOne(x => x.Institution)
+                .WithMany()
+                .HasForeignKey(x => x.InstitutionId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Property(x => x.Action)
+                .IsRequired()
+                .HasMaxLength(50);
+
+            builder.Property(x => x.ResourceType)
+                .IsRequired()
+                .HasMaxLength(100);
+
+            builder.Property(x => x.ResourceId)
+                .IsRequired(false);
+
+            builder.Property(x => x.OccurredAt)
+                .IsRequired();
+
+            builder.HasIndex(x => x.PatientId);
+
+            builder.HasIndex(x => x.ProfessionalId);
+
+            builder.HasIndex(x => x.InstitutionId);
+
+            builder.HasIndex(x => x.OccurredAt);
+        }
+    }
+}

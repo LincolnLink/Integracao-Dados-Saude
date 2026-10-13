@@ -1,0 +1,44 @@
+﻿using IntegracaoDadosSaude.Domain.Entities;
+using IntegracaoDadosSaude.Domain.Entities.Clinical;
+using Microsoft.EntityFrameworkCore;
+
+namespace IntegracaoDadosSaude.Infrastructure.Context
+{
+    public class AppDbContext : DbContext
+    {
+        public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
+        {
+            
+        }
+
+        public DbSet<Institution> Institutions { get; set; }
+
+        public DbSet<Professional> Professionals { get; set; }
+
+        public DbSet<Patient> Patients { get; set; }
+
+        public DbSet<PatientConsent> PatientConsents { get; set; }
+
+        public DbSet<AccessLog> AccessLogs { get; set; }
+
+        public DbSet<Allergy> Allergies { get; set; }
+
+        public DbSet<Condition> Conditions { get; set; }
+
+        public DbSet<Immunization> Immunizations { get; set; }
+
+        public DbSet<Medication> Medications { get; set; }
+
+        public DbSet<Observation> Observations { get; set; }
+
+        public DbSet<Procedure> Procedures { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            modelBuilder.ApplyConfigurationsFromAssembly(
+                typeof(AppDbContext).Assembly);
+        }
+    }
+}
