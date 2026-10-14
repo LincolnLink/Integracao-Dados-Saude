@@ -3,6 +3,9 @@ using IntegracaoDadosSaude.Domain.Interfaces.Repositories;
 using IntegracaoDadosSaude.Domain.Interfaces.Repositories.Clinical;
 using IntegracaoDadosSaude.Infrastructure.Repositories;
 using IntegracaoDadosSaude.Infrastructure.Repositories.Clinical;
+using FluentValidation;
+using IntegracaoDadosSaude.Application.DTOs.Institution;
+using IntegracaoDadosSaude.Application.Validators.Institution;
 
 using IntegracaoDadosSaude.Infrastructure.UnitOfWork;
 
@@ -35,7 +38,11 @@ namespace IntegracaoDadosSaude.Api.Configuration
             services.AddScoped<IObservationRepository, ObservationRepository>();
             services.AddScoped<IProcedureRepository, ProcedureRepository>();
 
-            
+            // FluentValidation - Institution
+            services.AddScoped<IValidator<CreateInstitutionDto>, CreateInstitutionDtoValidator>();
+            services.AddScoped<IValidator<UpdateInstitutionDto>, UpdateInstitutionDtoValidator>();
+
+
             return services;
         }
     }
