@@ -2,6 +2,10 @@
 Sistema web para integração padronizada de dados de saúde utilizando HL7 FHIR, com controle de acesso e auditoria.
 
 
+# instalados
+
+Swashbuckle.AspNetCore.SwaggerUI
+
 
 # processo de Migration
 

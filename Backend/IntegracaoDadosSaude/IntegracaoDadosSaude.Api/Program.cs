@@ -1,11 +1,10 @@
-using IntegracaoDadosSaude.Infrastructure.Context;
-using Microsoft.EntityFrameworkCore;
+using IntegracaoDadosSaude.Api.Configuration;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddDatabase(builder.Configuration);
+builder.Services.AddDependencyInjection();
+builder.Services.AddCorsConfiguration();
 
 // Add services to the container.
 
@@ -19,9 +18,18 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint(
+            "/openapi/v1.json",
+            "Integração de Dados de Saúde - API v1");
+    });
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors("Frontend");
 
 app.UseAuthorization();
 
