@@ -32,4 +32,10 @@ dotnet ef migrations add InitialCreate --project IntegracaoDadosSaude.Infrastruc
 
 dotnet ef database update --project IntegracaoDadosSaude.Infrastructure --startup-project IntegracaoDadosSaude.Api --context AppDbContext
 
+8. instalando pacote necessario para segurança do github
 
+dotnet add IntegracaoDadosSaude.Infrastructure package System.Security.Cryptography.Pkcs --version 9.0.21
+
+9. executar depois que cria algo novo(rotina)
+
+docker compose up -d --build

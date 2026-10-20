@@ -6,6 +6,8 @@ using IntegracaoDadosSaude.Infrastructure.Repositories.Clinical;
 using FluentValidation;
 using IntegracaoDadosSaude.Application.DTOs.Institution;
 using IntegracaoDadosSaude.Application.Validators.Institution;
+using IntegracaoDadosSaude.Application.Interfaces;
+using IntegracaoDadosSaude.Application.Services;
 
 using IntegracaoDadosSaude.Infrastructure.UnitOfWork;
 
@@ -41,6 +43,9 @@ namespace IntegracaoDadosSaude.Api.Configuration
             // FluentValidation - Institution
             services.AddScoped<IValidator<CreateInstitutionDto>, CreateInstitutionDtoValidator>();
             services.AddScoped<IValidator<UpdateInstitutionDto>, UpdateInstitutionDtoValidator>();
+
+            // Services - Institution
+            services.AddScoped<IInstitutionService, InstitutionService>();
 
 
             return services;
