@@ -38,4 +38,18 @@ dotnet add IntegracaoDadosSaude.Infrastructure package System.Security.Cryptogra
 
 9. executar depois que cria algo novo(rotina)
 
+deleta imagem, container e volume(caso atualize o banco)
+
+esse comando cria o container, imagem etc
+
 docker compose up -d --build
+
+cria banco 
+
+dotnet ef database update --project IntegracaoDadosSaude.Infrastructure --startup-project IntegracaoDadosSaude.Api
+
+10. Isntalando logger
+
+dotnet add IntegracaoDadosSaude.Application package Microsoft.Extensions.Logging.Abstractions --version 10.0.13
+
+

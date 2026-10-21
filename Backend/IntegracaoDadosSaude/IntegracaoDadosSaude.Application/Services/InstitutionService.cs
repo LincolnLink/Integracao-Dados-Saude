@@ -4,6 +4,8 @@ using IntegracaoDadosSaude.Application.Interfaces;
 using IntegracaoDadosSaude.Domain.Entities;
 using IntegracaoDadosSaude.Domain.Interfaces;
 using IntegracaoDadosSaude.Domain.Interfaces.Repositories;
+using IntegracaoDadosSaude.Application.Exceptions;
+using Microsoft.Extensions.Logging;
 
 namespace IntegracaoDadosSaude.Application.Services
 {
@@ -14,16 +16,20 @@ namespace IntegracaoDadosSaude.Application.Services
         private readonly IValidator<CreateInstitutionDto> _createValidator;
         private readonly IValidator<UpdateInstitutionDto> _updateValidator;
 
+        private readonly ILogger<InstitutionService> _logger;
+
         public InstitutionService(
             IInstitutionRepository institutionRepository,
             IUnitOfWork unitOfWork,
             IValidator<CreateInstitutionDto> createValidator,
-            IValidator<UpdateInstitutionDto> updateValidator)
+            IValidator<UpdateInstitutionDto> updateValidator,
+            ILogger<InstitutionService> logger)
         {
             _institutionRepository = institutionRepository;
             _unitOfWork = unitOfWork;
             _createValidator = createValidator;
             _updateValidator = updateValidator;
+            _logger = logger;
         }
 
         public async Task<IEnumerable<InstitutionDto>> GetAllAsync()
@@ -47,7 +53,7 @@ namespace IntegracaoDadosSaude.Application.Services
             var existing = await _institutionRepository.GetByCnpjAsync(dto.Cnpj);
 
             if (existing is not null)
-                throw new InvalidOperationException(
+                throw new ConflictException(
                     "Já existe uma instituição cadastrada com esse CNPJ.");
 
             var institution = new Institution
@@ -61,6 +67,8 @@ namespace IntegracaoDadosSaude.Application.Services
 
             await _institutionRepository.AddAsync(institution);
             await _unitOfWork.SaveChangesAsync();
+
+            _logger.LogInformation("Instituição {InstitutionId} cadastrada com sucesso.", institution.Id);
 
             return ToDto(institution);
         }
@@ -77,16 +85,19 @@ namespace IntegracaoDadosSaude.Application.Services
             var existing = await _institutionRepository.GetByCnpjAsync(dto.Cnpj);
 
             if (existing is not null && existing.Id != id)
-                throw new InvalidOperationException(
+                throw new ConflictException(
                     "Já existe outra instituição cadastrada com esse CNPJ.");
 
             institution.Name = dto.Name.Trim();
             institution.Cnpj = dto.Cnpj;
             institution.IsActive = dto.IsActive;
 
-            _institutionRepository.Update(institution);
-
             await _unitOfWork.SaveChangesAsync();
+
+            _logger.LogInformation(
+                "Instituição {InstitutionId} atualizada com sucesso. Ativa: {IsActive}",
+                institution.Id,
+                institution.IsActive);
 
             return true;
         }
