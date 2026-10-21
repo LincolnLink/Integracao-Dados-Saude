@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using IntegracaoDadosSaude.Application.DTOs.Institution;
+using IntegracaoDadosSaude.Application.Validators.Common;
 
 namespace IntegracaoDadosSaude.Application.Validators.Institution
 {
@@ -16,7 +17,9 @@ namespace IntegracaoDadosSaude.Application.Validators.Institution
                 .NotEmpty()
                 .WithMessage("O CNPJ é obrigatório.")
                 .Matches(@"^\d{14}$")
-                .WithMessage("O CNPJ deve conter exatamente 14 dígitos numéricos.");
+                .WithMessage("O CNPJ deve conter exatamente 14 dígitos numéricos.")
+                .Must(CnpjValidation.IsValid)
+                .WithMessage("O CNPJ informado é matematicamente inválido.");
         }
     }
 }

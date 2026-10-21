@@ -2,6 +2,8 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using IntegracaoDadosSaude.Application.Exceptions;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
 
 namespace IntegracaoDadosSaude.Api.Exceptions
 {
@@ -45,6 +47,18 @@ namespace IntegracaoDadosSaude.Api.Exceptions
                     "Conflito de negócio na requisição {Path}: {Message}",
                     httpContext.Request.Path,
                     exception.Message);
+            }
+            else if (exception is DbUpdateException dbException
+                && dbException.InnerException is SqlException sqlException
+                && sqlException.Number is 2601 or 2627)
+            {
+                statusCode = StatusCodes.Status409Conflict;
+                title = "Conflito";
+                detail = "Já existe um registro com um valor que deve ser único.";
+
+                _logger.LogWarning(
+                    "Violação de unicidade no banco de dados. Rota: {Path}",
+                    httpContext.Request.Path);
             }
             else
             {
