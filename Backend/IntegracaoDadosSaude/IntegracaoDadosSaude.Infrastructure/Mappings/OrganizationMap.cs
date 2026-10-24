@@ -4,11 +4,11 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace IntegracaoDadosSaude.Infrastructure.Mappings
 {
-    public class InstitutionMap : IEntityTypeConfiguration<Institution>
+    public class OrganizationMap : IEntityTypeConfiguration<Organization>
     {
-        public void Configure(EntityTypeBuilder<Institution> builder)
+        public void Configure(EntityTypeBuilder<Organization> builder)
         {
-            builder.ToTable("Institutions");
+            builder.ToTable("Organization");
 
             builder.HasKey(x => x.Id);
 
@@ -19,18 +19,16 @@ namespace IntegracaoDadosSaude.Infrastructure.Mappings
                 .IsRequired()
                 .HasMaxLength(200);
 
-            builder.Property(x => x.Cnpj)
-                .IsRequired()
-                .HasMaxLength(14);
-
-            builder.HasIndex(x => x.Cnpj)
-                .IsUnique();
-
-            builder.Property(x => x.IsActive)
+            builder.Property(x => x.Active)
                 .IsRequired();
 
             builder.Property(x => x.CreatedAt)
                 .IsRequired();
+
+            builder.HasMany(x => x.Identifier)
+                .WithOne(x => x.Organization)
+                .HasForeignKey(x => x.OrganizationId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

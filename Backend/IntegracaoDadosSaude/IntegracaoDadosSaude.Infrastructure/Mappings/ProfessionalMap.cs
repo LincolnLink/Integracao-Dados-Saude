@@ -48,10 +48,10 @@ namespace IntegracaoDadosSaude.Infrastructure.Mappings
             builder.Property(x => x.CreatedAt)
                 .IsRequired();
 
-            // Relacionamento N:N com Institution
-            builder.HasMany(x => x.Institutions)
+            // Relacionamento N:N com Organization
+            builder.HasMany(x => x.Organizations)
                 .WithMany(x => x.Professionals)
-                .UsingEntity(j => j.ToTable("ProfessionalInstitutions"));
+                .UsingEntity(j => j.ToTable("ProfessionalOrganizations"));
         }
     }
 }

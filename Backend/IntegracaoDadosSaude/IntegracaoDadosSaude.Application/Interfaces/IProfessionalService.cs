@@ -8,7 +8,7 @@ namespace IntegracaoDadosSaude.Application.Interfaces
 
         Task<ProfessionalDto?> GetByIdAsync(Guid id);
 
-        Task<IEnumerable<ProfessionalDto>> GetByInstitutionIdAsync(Guid institutionId);
+        Task<IEnumerable<ProfessionalDto>> GetByOrganizationIdAsync(Guid organizationId);
 
         Task<ProfessionalDto> CreateAsync(CreateProfessionalDto dto);
 

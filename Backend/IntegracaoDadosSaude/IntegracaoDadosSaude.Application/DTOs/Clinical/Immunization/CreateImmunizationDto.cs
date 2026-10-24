@@ -6,7 +6,7 @@
 
         public Guid ProfessionalId { get; set; }
 
-        public Guid InstitutionId { get; set; }
+        public Guid OrganizationId { get; set; }
 
         public string Name { get; set; } = string.Empty;
 

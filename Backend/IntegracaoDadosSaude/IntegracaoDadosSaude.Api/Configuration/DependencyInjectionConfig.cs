@@ -4,8 +4,8 @@ using IntegracaoDadosSaude.Domain.Interfaces.Repositories.Clinical;
 using IntegracaoDadosSaude.Infrastructure.Repositories;
 using IntegracaoDadosSaude.Infrastructure.Repositories.Clinical;
 using FluentValidation;
-using IntegracaoDadosSaude.Application.DTOs.Institution;
-using IntegracaoDadosSaude.Application.Validators.Institution;
+using IntegracaoDadosSaude.Application.DTOs.Organization;
+using IntegracaoDadosSaude.Application.Validators.Organization;
 using IntegracaoDadosSaude.Application.Interfaces;
 using IntegracaoDadosSaude.Application.Services;
 
@@ -18,7 +18,6 @@ namespace IntegracaoDadosSaude.Api.Configuration
         public static IServiceCollection AddDependencyInjection(
         this IServiceCollection services)
         {
-
             // Repositório genérico
             services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 
@@ -27,7 +26,7 @@ namespace IntegracaoDadosSaude.Api.Configuration
 
             // Repositórios principais
             services.AddScoped<IPatientRepository, PatientRepository>();
-            services.AddScoped<IInstitutionRepository, InstitutionRepository>();
+            services.AddScoped<IOrganizationRepository, OrganizationRepository>();
             services.AddScoped<IProfessionalRepository, ProfessionalRepository>();
             services.AddScoped<IPatientConsentRepository, PatientConsentRepository>();
             services.AddScoped<IAccessLogRepository, AccessLogRepository>();
@@ -40,12 +39,12 @@ namespace IntegracaoDadosSaude.Api.Configuration
             services.AddScoped<IObservationRepository, ObservationRepository>();
             services.AddScoped<IProcedureRepository, ProcedureRepository>();
 
-            // FluentValidation - Institution
-            services.AddScoped<IValidator<CreateInstitutionDto>, CreateInstitutionDtoValidator>();
-            services.AddScoped<IValidator<UpdateInstitutionDto>, UpdateInstitutionDtoValidator>();
+            // FluentValidation - Organization
+            services.AddScoped<IValidator<CreateOrganizationDto>, CreateOrganizationDtoValidator>();
+            services.AddScoped<IValidator<UpdateOrganizationDto>, UpdateOrganizationDtoValidator>();
 
-            // Services - Institution
-            services.AddScoped<IInstitutionService, InstitutionService>();
+            // Services - Organization
+            services.AddScoped<IOrganizationService, OrganizationService>();
 
 
             return services;

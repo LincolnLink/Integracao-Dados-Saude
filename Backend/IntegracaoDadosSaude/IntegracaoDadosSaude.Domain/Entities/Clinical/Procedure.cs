@@ -10,8 +10,8 @@
         public Guid ProfessionalId { get; set; }
         public Professional Professional { get; set; } = null!;
 
-        public Guid InstitutionId { get; set; }
-        public Institution Institution { get; set; } = null!;
+        public Guid OrganizationId { get; set; }
+        public Organization Organization { get; set; } = null!;
 
         public string Name { get; set; } = string.Empty;
 

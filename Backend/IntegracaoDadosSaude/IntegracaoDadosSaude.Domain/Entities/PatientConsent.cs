@@ -7,8 +7,8 @@
         public Guid PatientId { get; set; }
         public Patient Patient { get; set; } = null!;
 
-        public Guid InstitutionId { get; set; }
-        public Institution Institution { get; set; } = null!;
+        public Guid OrganizationId { get; set; }
+        public Organization Organization { get; set; } = null!;
 
         public bool IsGranted { get; set; }
 

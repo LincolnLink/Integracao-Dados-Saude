@@ -10,6 +10,6 @@
 
         public string RegistrationState { get; set; } = string.Empty;
 
-        public Guid InstitutionId { get; set; }
+        public Guid OrganizationId { get; set; }
     }
 }

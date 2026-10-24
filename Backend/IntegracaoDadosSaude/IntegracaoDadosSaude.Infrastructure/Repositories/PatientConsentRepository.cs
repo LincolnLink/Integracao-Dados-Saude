@@ -18,14 +18,14 @@ namespace IntegracaoDadosSaude.Infrastructure.Repositories
                 .ToListAsync();
         }
 
-        public async Task<PatientConsent?> GetLatestByPatientAndInstitutionAsync(
+        public async Task<PatientConsent?> GetLatestByPatientAndOrganizationAsync(
             Guid patientId,
-            Guid institutionId)
+            Guid organizationId)
         {
             return await _dbSet
                 .Where(c =>
                     c.PatientId == patientId &&
-                    c.InstitutionId == institutionId)
+                    c.OrganizationId == organizationId)
                 .OrderByDescending(c => c.CreatedAt)
                 .FirstOrDefaultAsync();
         }

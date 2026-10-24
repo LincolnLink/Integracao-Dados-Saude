@@ -11,7 +11,9 @@ namespace IntegracaoDadosSaude.Infrastructure.Context
             
         }
 
-        public DbSet<Institution> Institutions { get; set; }
+        public DbSet<Organization> Organizations { get; set; }
+
+        public DbSet<OrganizationIdentifier> OrganizationIdentifiers { get; set; }
 
         public DbSet<Professional> Professionals { get; set; }
 

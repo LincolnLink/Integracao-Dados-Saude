@@ -1,0 +1,15 @@
+﻿using IntegracaoDadosSaude.Application.DTOs.Organization;
+
+namespace IntegracaoDadosSaude.Application.Interfaces
+{
+    public interface IOrganizationService
+    {
+        Task<IEnumerable<OrganizationDto>> GetAllAsync();
+
+        Task<OrganizationDto?> GetByIdAsync(Guid id);
+
+        Task<OrganizationDto> CreateAsync(CreateOrganizationDto dto);
+
+        Task<bool> UpdateAsync(Guid id, UpdateOrganizationDto dto);
+    }
+}

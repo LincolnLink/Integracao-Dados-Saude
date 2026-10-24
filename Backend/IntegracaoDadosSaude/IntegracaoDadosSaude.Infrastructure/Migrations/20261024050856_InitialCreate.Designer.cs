@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace IntegracaoDadosSaude.Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261013214716_InitialCreate")]
+    [Migration("20261024050856_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -25,21 +25,6 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("InstitutionProfessional", b =>
-                {
-                    b.Property<Guid>("InstitutionsId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("ProfessionalsId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("InstitutionsId", "ProfessionalsId");
-
-                    b.HasIndex("ProfessionalsId");
-
-                    b.ToTable("ProfessionalInstitutions", (string)null);
-                });
-
             modelBuilder.Entity("IntegracaoDadosSaude.Domain.Entities.AccessLog", b =>
                 {
                     b.Property<Guid>("Id")
@@ -50,11 +35,11 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<Guid>("InstitutionId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<DateTime>("OccurredAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("PatientId")
                         .HasColumnType("uniqueidentifier");
@@ -72,9 +57,9 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("InstitutionId");
-
                     b.HasIndex("OccurredAt");
+
+                    b.HasIndex("OrganizationId");
 
                     b.HasIndex("PatientId");
 
@@ -92,11 +77,11 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
-                    b.Property<Guid>("InstitutionId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("PatientId")
                         .HasColumnType("uniqueidentifier");
@@ -114,7 +99,7 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("InstitutionId");
+                    b.HasIndex("OrganizationId");
 
                     b.HasIndex("PatientId");
 
@@ -132,9 +117,6 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
-                    b.Property<Guid>("InstitutionId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
@@ -142,6 +124,9 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("PatientId")
                         .HasColumnType("uniqueidentifier");
@@ -154,7 +139,7 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("InstitutionId");
+                    b.HasIndex("OrganizationId");
 
                     b.HasIndex("PatientId");
 
@@ -175,15 +160,15 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<Guid>("InstitutionId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
                     b.Property<string>("LotNumber")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("PatientId")
                         .HasColumnType("uniqueidentifier");
@@ -201,7 +186,7 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("InstitutionId");
+                    b.HasIndex("OrganizationId");
 
                     b.HasIndex("PatientId");
 
@@ -227,9 +212,6 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<Guid>("InstitutionId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
@@ -237,6 +219,9 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("PatientId")
                         .HasColumnType("uniqueidentifier");
@@ -249,7 +234,7 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("InstitutionId");
+                    b.HasIndex("OrganizationId");
 
                     b.HasIndex("PatientId");
 
@@ -267,14 +252,14 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
-                    b.Property<Guid>("InstitutionId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
                     b.Property<DateTime>("ObservedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("PatientId")
                         .HasColumnType("uniqueidentifier");
@@ -301,7 +286,7 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("InstitutionId");
+                    b.HasIndex("OrganizationId");
 
                     b.HasIndex("PatientId");
 
@@ -319,9 +304,6 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
-                    b.Property<Guid>("InstitutionId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
@@ -329,6 +311,9 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("PatientId")
                         .HasColumnType("uniqueidentifier");
@@ -344,7 +329,7 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("InstitutionId");
+                    b.HasIndex("OrganizationId");
 
                     b.HasIndex("PatientId");
 
@@ -353,21 +338,16 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                     b.ToTable("Procedures", (string)null);
                 });
 
-            modelBuilder.Entity("IntegracaoDadosSaude.Domain.Entities.Institution", b =>
+            modelBuilder.Entity("IntegracaoDadosSaude.Domain.Entities.Organization", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("Cnpj")
-                        .IsRequired()
-                        .HasMaxLength(14)
-                        .HasColumnType("nvarchar(14)");
+                    b.Property<bool>("Active")
+                        .HasColumnType("bit");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -376,10 +356,36 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Cnpj")
+                    b.ToTable("Organization", (string)null);
+                });
+
+            modelBuilder.Entity("IntegracaoDadosSaude.Domain.Entities.OrganizationIdentifier", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("System")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizationId");
+
+                    b.HasIndex("System", "Value")
                         .IsUnique();
 
-                    b.ToTable("Institutions", (string)null);
+                    b.ToTable("OrganizationIdentifier", (string)null);
                 });
 
             modelBuilder.Entity("IntegracaoDadosSaude.Domain.Entities.Patient", b =>
@@ -425,11 +431,11 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                     b.Property<DateTime>("GrantedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("InstitutionId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<bool>("IsGranted")
                         .HasColumnType("bit");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("PatientId")
                         .HasColumnType("uniqueidentifier");
@@ -439,9 +445,9 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("InstitutionId");
+                    b.HasIndex("OrganizationId");
 
-                    b.HasIndex("PatientId", "InstitutionId");
+                    b.HasIndex("PatientId", "OrganizationId");
 
                     b.ToTable("PatientConsents", (string)null);
                 });
@@ -490,11 +496,245 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                     b.ToTable("Professionals", (string)null);
                 });
 
-            modelBuilder.Entity("InstitutionProfessional", b =>
+            modelBuilder.Entity("OrganizationProfessional", b =>
                 {
-                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Institution", null)
+                    b.Property<Guid>("OrganizationsId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ProfessionalsId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("OrganizationsId", "ProfessionalsId");
+
+                    b.HasIndex("ProfessionalsId");
+
+                    b.ToTable("ProfessionalOrganizations", (string)null);
+                });
+
+            modelBuilder.Entity("IntegracaoDadosSaude.Domain.Entities.AccessLog", b =>
+                {
+                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Organization", "Organization")
                         .WithMany()
-                        .HasForeignKey("InstitutionsId")
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Patient", "Patient")
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Professional", "Professional")
+                        .WithMany()
+                        .HasForeignKey("ProfessionalId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Organization");
+
+                    b.Navigation("Patient");
+
+                    b.Navigation("Professional");
+                });
+
+            modelBuilder.Entity("IntegracaoDadosSaude.Domain.Entities.Clinical.Allergy", b =>
+                {
+                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Organization", "Organization")
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Patient", "Patient")
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Professional", "Professional")
+                        .WithMany()
+                        .HasForeignKey("ProfessionalId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Organization");
+
+                    b.Navigation("Patient");
+
+                    b.Navigation("Professional");
+                });
+
+            modelBuilder.Entity("IntegracaoDadosSaude.Domain.Entities.Clinical.Condition", b =>
+                {
+                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Organization", "Organization")
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Patient", "Patient")
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Professional", "Professional")
+                        .WithMany()
+                        .HasForeignKey("ProfessionalId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Organization");
+
+                    b.Navigation("Patient");
+
+                    b.Navigation("Professional");
+                });
+
+            modelBuilder.Entity("IntegracaoDadosSaude.Domain.Entities.Clinical.Immunization", b =>
+                {
+                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Organization", "Organization")
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Patient", "Patient")
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Professional", "Professional")
+                        .WithMany()
+                        .HasForeignKey("ProfessionalId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Organization");
+
+                    b.Navigation("Patient");
+
+                    b.Navigation("Professional");
+                });
+
+            modelBuilder.Entity("IntegracaoDadosSaude.Domain.Entities.Clinical.Medication", b =>
+                {
+                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Organization", "Organization")
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Patient", "Patient")
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Professional", "Professional")
+                        .WithMany()
+                        .HasForeignKey("ProfessionalId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Organization");
+
+                    b.Navigation("Patient");
+
+                    b.Navigation("Professional");
+                });
+
+            modelBuilder.Entity("IntegracaoDadosSaude.Domain.Entities.Clinical.Observation", b =>
+                {
+                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Organization", "Organization")
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Patient", "Patient")
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Professional", "Professional")
+                        .WithMany()
+                        .HasForeignKey("ProfessionalId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Organization");
+
+                    b.Navigation("Patient");
+
+                    b.Navigation("Professional");
+                });
+
+            modelBuilder.Entity("IntegracaoDadosSaude.Domain.Entities.Clinical.Procedure", b =>
+                {
+                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Organization", "Organization")
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Patient", "Patient")
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Professional", "Professional")
+                        .WithMany()
+                        .HasForeignKey("ProfessionalId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Organization");
+
+                    b.Navigation("Patient");
+
+                    b.Navigation("Professional");
+                });
+
+            modelBuilder.Entity("IntegracaoDadosSaude.Domain.Entities.OrganizationIdentifier", b =>
+                {
+                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Organization", "Organization")
+                        .WithMany("Identifier")
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Organization");
+                });
+
+            modelBuilder.Entity("IntegracaoDadosSaude.Domain.Entities.PatientConsent", b =>
+                {
+                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Organization", "Organization")
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Patient", "Patient")
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Organization");
+
+                    b.Navigation("Patient");
+                });
+
+            modelBuilder.Entity("OrganizationProfessional", b =>
+                {
+                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Organization", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationsId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -505,212 +745,9 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("IntegracaoDadosSaude.Domain.Entities.AccessLog", b =>
+            modelBuilder.Entity("IntegracaoDadosSaude.Domain.Entities.Organization", b =>
                 {
-                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Institution", "Institution")
-                        .WithMany()
-                        .HasForeignKey("InstitutionId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Patient", "Patient")
-                        .WithMany()
-                        .HasForeignKey("PatientId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Professional", "Professional")
-                        .WithMany()
-                        .HasForeignKey("ProfessionalId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Institution");
-
-                    b.Navigation("Patient");
-
-                    b.Navigation("Professional");
-                });
-
-            modelBuilder.Entity("IntegracaoDadosSaude.Domain.Entities.Clinical.Allergy", b =>
-                {
-                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Institution", "Institution")
-                        .WithMany()
-                        .HasForeignKey("InstitutionId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Patient", "Patient")
-                        .WithMany()
-                        .HasForeignKey("PatientId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Professional", "Professional")
-                        .WithMany()
-                        .HasForeignKey("ProfessionalId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Institution");
-
-                    b.Navigation("Patient");
-
-                    b.Navigation("Professional");
-                });
-
-            modelBuilder.Entity("IntegracaoDadosSaude.Domain.Entities.Clinical.Condition", b =>
-                {
-                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Institution", "Institution")
-                        .WithMany()
-                        .HasForeignKey("InstitutionId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Patient", "Patient")
-                        .WithMany()
-                        .HasForeignKey("PatientId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Professional", "Professional")
-                        .WithMany()
-                        .HasForeignKey("ProfessionalId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Institution");
-
-                    b.Navigation("Patient");
-
-                    b.Navigation("Professional");
-                });
-
-            modelBuilder.Entity("IntegracaoDadosSaude.Domain.Entities.Clinical.Immunization", b =>
-                {
-                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Institution", "Institution")
-                        .WithMany()
-                        .HasForeignKey("InstitutionId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Patient", "Patient")
-                        .WithMany()
-                        .HasForeignKey("PatientId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Professional", "Professional")
-                        .WithMany()
-                        .HasForeignKey("ProfessionalId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Institution");
-
-                    b.Navigation("Patient");
-
-                    b.Navigation("Professional");
-                });
-
-            modelBuilder.Entity("IntegracaoDadosSaude.Domain.Entities.Clinical.Medication", b =>
-                {
-                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Institution", "Institution")
-                        .WithMany()
-                        .HasForeignKey("InstitutionId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Patient", "Patient")
-                        .WithMany()
-                        .HasForeignKey("PatientId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Professional", "Professional")
-                        .WithMany()
-                        .HasForeignKey("ProfessionalId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Institution");
-
-                    b.Navigation("Patient");
-
-                    b.Navigation("Professional");
-                });
-
-            modelBuilder.Entity("IntegracaoDadosSaude.Domain.Entities.Clinical.Observation", b =>
-                {
-                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Institution", "Institution")
-                        .WithMany()
-                        .HasForeignKey("InstitutionId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Patient", "Patient")
-                        .WithMany()
-                        .HasForeignKey("PatientId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Professional", "Professional")
-                        .WithMany()
-                        .HasForeignKey("ProfessionalId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Institution");
-
-                    b.Navigation("Patient");
-
-                    b.Navigation("Professional");
-                });
-
-            modelBuilder.Entity("IntegracaoDadosSaude.Domain.Entities.Clinical.Procedure", b =>
-                {
-                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Institution", "Institution")
-                        .WithMany()
-                        .HasForeignKey("InstitutionId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Patient", "Patient")
-                        .WithMany()
-                        .HasForeignKey("PatientId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Professional", "Professional")
-                        .WithMany()
-                        .HasForeignKey("ProfessionalId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Institution");
-
-                    b.Navigation("Patient");
-
-                    b.Navigation("Professional");
-                });
-
-            modelBuilder.Entity("IntegracaoDadosSaude.Domain.Entities.PatientConsent", b =>
-                {
-                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Institution", "Institution")
-                        .WithMany()
-                        .HasForeignKey("InstitutionId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("IntegracaoDadosSaude.Domain.Entities.Patient", "Patient")
-                        .WithMany()
-                        .HasForeignKey("PatientId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Institution");
-
-                    b.Navigation("Patient");
+                    b.Navigation("Identifier");
                 });
 #pragma warning restore 612, 618
         }

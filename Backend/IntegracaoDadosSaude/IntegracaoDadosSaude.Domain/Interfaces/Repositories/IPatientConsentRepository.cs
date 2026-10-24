@@ -7,8 +7,8 @@ namespace IntegracaoDadosSaude.Domain.Interfaces.Repositories
     {
         Task<IEnumerable<PatientConsent>> GetByPatientIdAsync(Guid patientId);
 
-        Task<PatientConsent?> GetLatestByPatientAndInstitutionAsync(
+        Task<PatientConsent?> GetLatestByPatientAndOrganizationAsync(
             Guid patientId,
-            Guid institutionId);
+            Guid organizationId);
     }
 }

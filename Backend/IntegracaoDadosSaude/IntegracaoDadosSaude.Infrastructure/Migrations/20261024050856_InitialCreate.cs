@@ -12,18 +12,17 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "Institutions",
+                name: "Organization",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Name = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                    Cnpj = table.Column<string>(type: "nvarchar(14)", maxLength: 14, nullable: false),
-                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    Active = table.Column<bool>(type: "bit", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Institutions", x => x.Id);
+                    table.PrimaryKey("PK_Organization", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -61,12 +60,32 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "OrganizationIdentifier",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    OrganizationId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    System = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    Value = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_OrganizationIdentifier", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_OrganizationIdentifier_Organization_OrganizationId",
+                        column: x => x.OrganizationId,
+                        principalTable: "Organization",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "PatientConsents",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     PatientId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    InstitutionId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    OrganizationId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     IsGranted = table.Column<bool>(type: "bit", nullable: false),
                     GrantedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     RevokedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
@@ -76,9 +95,9 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                 {
                     table.PrimaryKey("PK_PatientConsents", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_PatientConsents_Institutions_InstitutionId",
-                        column: x => x.InstitutionId,
-                        principalTable: "Institutions",
+                        name: "FK_PatientConsents_Organization_OrganizationId",
+                        column: x => x.OrganizationId,
+                        principalTable: "Organization",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
@@ -96,7 +115,7 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     PatientId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     ProfessionalId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    InstitutionId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    OrganizationId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Action = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     ResourceType = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     ResourceId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
@@ -106,9 +125,9 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                 {
                     table.PrimaryKey("PK_AccessLogs", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_AccessLogs_Institutions_InstitutionId",
-                        column: x => x.InstitutionId,
-                        principalTable: "Institutions",
+                        name: "FK_AccessLogs_Organization_OrganizationId",
+                        column: x => x.OrganizationId,
+                        principalTable: "Organization",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
@@ -132,7 +151,7 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     PatientId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     ProfessionalId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    InstitutionId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    OrganizationId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Substance = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
                     Description = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
                     RecordedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
@@ -142,9 +161,9 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                 {
                     table.PrimaryKey("PK_Allergies", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Allergies_Institutions_InstitutionId",
-                        column: x => x.InstitutionId,
-                        principalTable: "Institutions",
+                        name: "FK_Allergies_Organization_OrganizationId",
+                        column: x => x.OrganizationId,
+                        principalTable: "Organization",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
@@ -168,7 +187,7 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     PatientId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     ProfessionalId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    InstitutionId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    OrganizationId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Name = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
                     Description = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
                     RecordedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
@@ -178,9 +197,9 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                 {
                     table.PrimaryKey("PK_Conditions", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Conditions_Institutions_InstitutionId",
-                        column: x => x.InstitutionId,
-                        principalTable: "Institutions",
+                        name: "FK_Conditions_Organization_OrganizationId",
+                        column: x => x.OrganizationId,
+                        principalTable: "Organization",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
@@ -204,7 +223,7 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     PatientId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     ProfessionalId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    InstitutionId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    OrganizationId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     VaccineName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
                     Dose = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
                     LotNumber = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
@@ -216,9 +235,9 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                 {
                     table.PrimaryKey("PK_Immunizations", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Immunizations_Institutions_InstitutionId",
-                        column: x => x.InstitutionId,
-                        principalTable: "Institutions",
+                        name: "FK_Immunizations_Organization_OrganizationId",
+                        column: x => x.OrganizationId,
+                        principalTable: "Organization",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
@@ -242,7 +261,7 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     PatientId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     ProfessionalId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    InstitutionId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    OrganizationId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Name = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
                     Dosage = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     Frequency = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
@@ -254,9 +273,9 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                 {
                     table.PrimaryKey("PK_Medications", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Medications_Institutions_InstitutionId",
-                        column: x => x.InstitutionId,
-                        principalTable: "Institutions",
+                        name: "FK_Medications_Organization_OrganizationId",
+                        column: x => x.OrganizationId,
+                        principalTable: "Organization",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
@@ -280,7 +299,7 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     PatientId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     ProfessionalId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    InstitutionId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    OrganizationId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Type = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
                     Value = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
                     Unit = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
@@ -293,9 +312,9 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                 {
                     table.PrimaryKey("PK_Observations", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Observations_Institutions_InstitutionId",
-                        column: x => x.InstitutionId,
-                        principalTable: "Institutions",
+                        name: "FK_Observations_Organization_OrganizationId",
+                        column: x => x.OrganizationId,
+                        principalTable: "Organization",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
@@ -319,7 +338,7 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     PatientId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     ProfessionalId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    InstitutionId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    OrganizationId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Name = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
                     Description = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
                     PerformedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
@@ -330,9 +349,9 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                 {
                     table.PrimaryKey("PK_Procedures", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Procedures_Institutions_InstitutionId",
-                        column: x => x.InstitutionId,
-                        principalTable: "Institutions",
+                        name: "FK_Procedures_Organization_OrganizationId",
+                        column: x => x.OrganizationId,
+                        principalTable: "Organization",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
@@ -350,23 +369,23 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "ProfessionalInstitutions",
+                name: "ProfessionalOrganizations",
                 columns: table => new
                 {
-                    InstitutionsId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    OrganizationsId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     ProfessionalsId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ProfessionalInstitutions", x => new { x.InstitutionsId, x.ProfessionalsId });
+                    table.PrimaryKey("PK_ProfessionalOrganizations", x => new { x.OrganizationsId, x.ProfessionalsId });
                     table.ForeignKey(
-                        name: "FK_ProfessionalInstitutions_Institutions_InstitutionsId",
-                        column: x => x.InstitutionsId,
-                        principalTable: "Institutions",
+                        name: "FK_ProfessionalOrganizations_Organization_OrganizationsId",
+                        column: x => x.OrganizationsId,
+                        principalTable: "Organization",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_ProfessionalInstitutions_Professionals_ProfessionalsId",
+                        name: "FK_ProfessionalOrganizations_Professionals_ProfessionalsId",
                         column: x => x.ProfessionalsId,
                         principalTable: "Professionals",
                         principalColumn: "Id",
@@ -374,14 +393,14 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_AccessLogs_InstitutionId",
-                table: "AccessLogs",
-                column: "InstitutionId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_AccessLogs_OccurredAt",
                 table: "AccessLogs",
                 column: "OccurredAt");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AccessLogs_OrganizationId",
+                table: "AccessLogs",
+                column: "OrganizationId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_AccessLogs_PatientId",
@@ -394,9 +413,9 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                 column: "ProfessionalId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Allergies_InstitutionId",
+                name: "IX_Allergies_OrganizationId",
                 table: "Allergies",
-                column: "InstitutionId");
+                column: "OrganizationId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Allergies_PatientId",
@@ -409,9 +428,9 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                 column: "ProfessionalId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Conditions_InstitutionId",
+                name: "IX_Conditions_OrganizationId",
                 table: "Conditions",
-                column: "InstitutionId");
+                column: "OrganizationId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Conditions_PatientId",
@@ -424,9 +443,9 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                 column: "ProfessionalId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Immunizations_InstitutionId",
+                name: "IX_Immunizations_OrganizationId",
                 table: "Immunizations",
-                column: "InstitutionId");
+                column: "OrganizationId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Immunizations_PatientId",
@@ -439,15 +458,9 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                 column: "ProfessionalId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Institutions_Cnpj",
-                table: "Institutions",
-                column: "Cnpj",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Medications_InstitutionId",
+                name: "IX_Medications_OrganizationId",
                 table: "Medications",
-                column: "InstitutionId");
+                column: "OrganizationId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Medications_PatientId",
@@ -460,9 +473,9 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                 column: "ProfessionalId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Observations_InstitutionId",
+                name: "IX_Observations_OrganizationId",
                 table: "Observations",
-                column: "InstitutionId");
+                column: "OrganizationId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Observations_PatientId",
@@ -475,14 +488,25 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                 column: "ProfessionalId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_PatientConsents_InstitutionId",
-                table: "PatientConsents",
-                column: "InstitutionId");
+                name: "IX_OrganizationIdentifier_OrganizationId",
+                table: "OrganizationIdentifier",
+                column: "OrganizationId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_PatientConsents_PatientId_InstitutionId",
+                name: "IX_OrganizationIdentifier_System_Value",
+                table: "OrganizationIdentifier",
+                columns: new[] { "System", "Value" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PatientConsents_OrganizationId",
                 table: "PatientConsents",
-                columns: new[] { "PatientId", "InstitutionId" });
+                column: "OrganizationId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PatientConsents_PatientId_OrganizationId",
+                table: "PatientConsents",
+                columns: new[] { "PatientId", "OrganizationId" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_Patients_Cpf",
@@ -491,9 +515,9 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_Procedures_InstitutionId",
+                name: "IX_Procedures_OrganizationId",
                 table: "Procedures",
-                column: "InstitutionId");
+                column: "OrganizationId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Procedures_PatientId",
@@ -506,8 +530,8 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                 column: "ProfessionalId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ProfessionalInstitutions_ProfessionalsId",
-                table: "ProfessionalInstitutions",
+                name: "IX_ProfessionalOrganizations_ProfessionalsId",
+                table: "ProfessionalOrganizations",
                 column: "ProfessionalsId");
 
             migrationBuilder.CreateIndex(
@@ -539,19 +563,22 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                 name: "Observations");
 
             migrationBuilder.DropTable(
+                name: "OrganizationIdentifier");
+
+            migrationBuilder.DropTable(
                 name: "PatientConsents");
 
             migrationBuilder.DropTable(
                 name: "Procedures");
 
             migrationBuilder.DropTable(
-                name: "ProfessionalInstitutions");
+                name: "ProfessionalOrganizations");
 
             migrationBuilder.DropTable(
                 name: "Patients");
 
             migrationBuilder.DropTable(
-                name: "Institutions");
+                name: "Organization");
 
             migrationBuilder.DropTable(
                 name: "Professionals");

@@ -18,7 +18,7 @@
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-        public ICollection<Institution> Institutions { get; set; }
-            = new List<Institution>();
+        public ICollection<Organization> Organizations { get; set; }
+            = new List<Organization>();
     }
 }
