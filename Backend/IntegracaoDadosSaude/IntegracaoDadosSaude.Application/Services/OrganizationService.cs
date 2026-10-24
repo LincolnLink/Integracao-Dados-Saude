@@ -48,8 +48,7 @@ namespace IntegracaoDadosSaude.Application.Services
             return organization is null ? null : ToDto(organization);
         }
 
-        public async Task<OrganizationDto> CreateAsync(
-            CreateOrganizationDto dto)
+        public async Task<OrganizationDto> CreateAsync(CreateOrganizationDto dto)
         {
             await _createValidator.ValidateAndThrowAsync(dto);
 
@@ -81,8 +80,7 @@ namespace IntegracaoDadosSaude.Application.Services
             return ToDto(organization);
         }
 
-        public async Task<bool> UpdateAsync(
-            Guid id, UpdateOrganizationDto dto)
+        public async Task<bool> UpdateAsync(Guid id, UpdateOrganizationDto dto)
         {
             await _updateValidator.ValidateAndThrowAsync(dto);
 
@@ -134,8 +132,7 @@ namespace IntegracaoDadosSaude.Application.Services
                 {
                     organization.Identifier.Add(
                         new OrganizationIdentifier
-                        {
-                            Id = Guid.NewGuid(),
+                        {                           
                             OrganizationId = organization.Id,
                             System = identifier.System,
                             Value = identifier.Value
@@ -156,9 +153,7 @@ namespace IntegracaoDadosSaude.Application.Services
             return true;
         }
 
-        private async Task ValidateUniqueIdentifiersAsync(
-            IEnumerable<IdentifierDto> identifiers,
-            Guid? currentOrganizationId = null)
+        private async Task ValidateUniqueIdentifiersAsync(IEnumerable<IdentifierDto> identifiers, Guid? currentOrganizationId = null)
         {
             var keys = identifiers
                 .Select(i => (
