@@ -2,9 +2,9 @@
 
 namespace IntegracaoDadosSaude.Domain.Interfaces.Repositories
 {
-    public interface IProfessionalRepository : IGenericRepository<Professional>
+    public interface IPractitionerRepository : IGenericRepository<Practitioner>
     {
-        Task<Professional?> GetByRegistrationAsync(
+        Task<Practitioner?> GetByRegistrationAsync(
             string councilType,
             string registrationNumber,
             string registrationState);

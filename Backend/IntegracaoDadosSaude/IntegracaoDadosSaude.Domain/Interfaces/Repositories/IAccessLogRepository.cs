@@ -6,6 +6,6 @@ namespace IntegracaoDadosSaude.Domain.Interfaces.Repositories
     {
         Task<IEnumerable<AccessLog>> GetByPatientIdAsync(Guid patientId);
 
-        Task<IEnumerable<AccessLog>> GetByProfessionalIdAsync(Guid professionalId);
+        Task<IEnumerable<AccessLog>> GetByPractitionerIdAsync(Guid practitionerId);
     }
 }

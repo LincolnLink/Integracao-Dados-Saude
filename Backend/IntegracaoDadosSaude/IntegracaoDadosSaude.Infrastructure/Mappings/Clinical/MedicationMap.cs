@@ -20,7 +20,7 @@ namespace IntegracaoDadosSaude.Infrastructure.Mappings.Clinical
                 .HasForeignKey(x => x.PatientId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(x => x.Professional)
+            builder.HasOne(x => x.Practitioner)
                 .WithMany()
                 .HasForeignKey(x => x.ProfessionalId)
                 .OnDelete(DeleteBehavior.Restrict);

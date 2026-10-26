@@ -27,7 +27,7 @@ namespace IntegracaoDadosSaude.Api.Configuration
             // Repositórios principais
             services.AddScoped<IPatientRepository, PatientRepository>();
             services.AddScoped<IOrganizationRepository, OrganizationRepository>();
-            services.AddScoped<IProfessionalRepository, ProfessionalRepository>();
+            services.AddScoped<IPractitionerRepository, PractitionerRepository>();
             services.AddScoped<IPatientConsentRepository, PatientConsentRepository>();
             services.AddScoped<IAccessLogRepository, AccessLogRepository>();
 

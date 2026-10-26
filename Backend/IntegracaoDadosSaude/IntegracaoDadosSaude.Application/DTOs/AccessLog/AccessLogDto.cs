@@ -6,7 +6,7 @@
 
         public Guid PatientId { get; set; }
 
-        public Guid ProfessionalId { get; set; }
+        public Guid PractitionerId { get; set; }
 
         public Guid OrganizationId { get; set; }
 

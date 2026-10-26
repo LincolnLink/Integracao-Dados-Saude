@@ -8,7 +8,7 @@
         public Patient Patient { get; set; } = null!;
 
         public Guid ProfessionalId { get; set; }
-        public Professional Professional { get; set; } = null!;
+        public Practitioner Practitioner { get; set; } = null!;
 
         public Guid OrganizationId { get; set; }
         public Organization Organization { get; set; } = null!;

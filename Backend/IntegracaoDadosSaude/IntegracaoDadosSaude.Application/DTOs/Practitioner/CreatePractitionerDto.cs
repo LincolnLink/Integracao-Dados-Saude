@@ -1,6 +1,6 @@
-﻿namespace IntegracaoDadosSaude.Application.DTOs.Professional
+﻿namespace IntegracaoDadosSaude.Application.DTOs.Practitioner
 {
-    public class CreateProfessionalDto
+    public class CreatePractitionerDto
     {
         public string Name { get; set; } = string.Empty;
 

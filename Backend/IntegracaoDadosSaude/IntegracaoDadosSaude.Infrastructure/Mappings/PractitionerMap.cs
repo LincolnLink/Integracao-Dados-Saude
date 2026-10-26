@@ -5,11 +5,11 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace IntegracaoDadosSaude.Infrastructure.Mappings
 {
-    public class ProfessionalMap : IEntityTypeConfiguration<Professional>
+    public class PractitionerMap : IEntityTypeConfiguration<Practitioner>
     {
-        public void Configure(EntityTypeBuilder<Professional> builder)
+        public void Configure(EntityTypeBuilder<Practitioner> builder)
         {
-            builder.ToTable("Professionals");
+            builder.ToTable("Practitioner");
 
             builder.HasKey(x => x.Id);
 
@@ -50,7 +50,7 @@ namespace IntegracaoDadosSaude.Infrastructure.Mappings
 
             // Relacionamento N:N com Organization
             builder.HasMany(x => x.Organizations)
-                .WithMany(x => x.Professionals)
+                .WithMany(x => x.Practitioners)
                 .UsingEntity(j => j.ToTable("ProfessionalOrganizations"));
         }
     }

@@ -1,6 +1,6 @@
 ﻿namespace IntegracaoDadosSaude.Domain.Entities
 {
-    public class Professional
+    public class Practitioner
     {
         public Guid Id { get; set; }
 

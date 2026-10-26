@@ -19,10 +19,10 @@ namespace IntegracaoDadosSaude.Infrastructure.Repositories
                 .ToListAsync();
         }
 
-        public async Task<IEnumerable<AccessLog>> GetByProfessionalIdAsync(Guid professionalId)
+        public async Task<IEnumerable<AccessLog>> GetByPractitionerIdAsync(Guid practitionerId)
         {
             return await _dbSet
-                .Where(a => a.ProfessionalId == professionalId)
+                .Where(a => a.PractitionerId == practitionerId)
                 .OrderByDescending(a => a.OccurredAt)
                 .ToListAsync();
         }

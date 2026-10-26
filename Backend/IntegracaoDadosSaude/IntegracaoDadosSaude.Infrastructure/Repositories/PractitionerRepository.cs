@@ -5,13 +5,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace IntegracaoDadosSaude.Infrastructure.Repositories
 {
-    public class ProfessionalRepository : GenericRepository<Professional>, IProfessionalRepository
+    public class PractitionerRepository : GenericRepository<Practitioner>, IPractitionerRepository
     {
-        public ProfessionalRepository(AppDbContext context) : base(context)
+        public PractitionerRepository(AppDbContext context) : base(context)
         {
         }
 
-        public async Task<Professional?> GetByRegistrationAsync(
+        public async Task<Practitioner?> GetByRegistrationAsync(
             string councilType,
             string registrationNumber,
             string registrationState)

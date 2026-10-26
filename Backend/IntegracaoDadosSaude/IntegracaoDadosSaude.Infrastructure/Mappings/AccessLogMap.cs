@@ -20,9 +20,9 @@ namespace IntegracaoDadosSaude.Infrastructure.Mappings
                 .HasForeignKey(x => x.PatientId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(x => x.Professional)
+            builder.HasOne(x => x.Practitioner)
                 .WithMany()
-                .HasForeignKey(x => x.ProfessionalId)
+                .HasForeignKey(x => x.PractitionerId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(x => x.Organization)
@@ -46,7 +46,7 @@ namespace IntegracaoDadosSaude.Infrastructure.Mappings
 
             builder.HasIndex(x => x.PatientId);
 
-            builder.HasIndex(x => x.ProfessionalId);
+            builder.HasIndex(x => x.PractitionerId);
 
             builder.HasIndex(x => x.OrganizationId);
 
