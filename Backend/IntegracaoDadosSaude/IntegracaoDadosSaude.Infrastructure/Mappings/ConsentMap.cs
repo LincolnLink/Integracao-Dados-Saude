@@ -4,11 +4,11 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace IntegracaoDadosSaude.Infrastructure.Mappings
 {
-    public class PatientConsentMap : IEntityTypeConfiguration<PatientConsent>
+    public class ConsentMap : IEntityTypeConfiguration<Consent>
     {
-        public void Configure(EntityTypeBuilder<PatientConsent> builder)
+        public void Configure(EntityTypeBuilder<Consent> builder)
         {
-            builder.ToTable("PatientConsents");
+            builder.ToTable("Consent");
 
             builder.HasKey(x => x.Id);
 

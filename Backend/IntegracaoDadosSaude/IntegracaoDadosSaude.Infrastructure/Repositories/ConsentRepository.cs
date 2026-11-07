@@ -5,20 +5,20 @@ using Microsoft.EntityFrameworkCore;
 
 namespace IntegracaoDadosSaude.Infrastructure.Repositories
 {
-    public class PatientConsentRepository : GenericRepository<PatientConsent>, IPatientConsentRepository
+    public class ConsentRepository : GenericRepository<Consent>, IConsentRepository
     {
-        public PatientConsentRepository(AppDbContext context) : base(context)
+        public ConsentRepository(AppDbContext context) : base(context)
         {
         }
 
-        public async Task<IEnumerable<PatientConsent>> GetByPatientIdAsync(Guid patientId)
+        public async Task<IEnumerable<Consent>> GetByPatientIdAsync(Guid patientId)
         {
             return await _dbSet
                 .Where(c => c.PatientId == patientId)
                 .ToListAsync();
         }
 
-        public async Task<PatientConsent?> GetLatestByPatientAndOrganizationAsync(
+        public async Task<Consent?> GetLatestByPatientAndOrganizationAsync(
             Guid patientId,
             Guid organizationId)
         {

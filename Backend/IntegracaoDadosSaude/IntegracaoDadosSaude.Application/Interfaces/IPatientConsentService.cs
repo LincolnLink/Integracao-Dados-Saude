@@ -4,11 +4,11 @@ namespace IntegracaoDadosSaude.Application.Interfaces
 {
     public interface IPatientConsentService
     {
-        Task<IEnumerable<PatientConsentDto>> GetByPatientIdAsync(Guid patientId);
+        Task<IEnumerable<ConsentDto>> GetByPatientIdAsync(Guid patientId);
 
-        Task<PatientConsentDto?> GetByIdAsync(Guid id);
+        Task<ConsentDto?> GetByIdAsync(Guid id);
 
-        Task<PatientConsentDto> CreateAsync(CreatePatientConsentDto dto);
+        Task<ConsentDto> CreateAsync(CreatePatientConsentDto dto);
 
         Task<bool> UpdateAsync(Guid id, UpdatePatientConsentDto dto);
     }

@@ -1,6 +1,6 @@
 ﻿namespace IntegracaoDadosSaude.Application.DTOs.PatientConsent
 {
-    public class PatientConsentDto
+    public class ConsentDto
     {
         public Guid Id { get; set; }
 

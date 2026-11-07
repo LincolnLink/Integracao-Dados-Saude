@@ -1,6 +1,6 @@
 ﻿namespace IntegracaoDadosSaude.Domain.Entities
 {
-    public class PatientConsent
+    public class Consent
     {
         public Guid Id { get; set; }
 
