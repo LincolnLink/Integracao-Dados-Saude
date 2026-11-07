@@ -8,7 +8,7 @@ namespace IntegracaoDadosSaude.Infrastructure.Mappings.Clinical
     {
         public void Configure(EntityTypeBuilder<Medication> builder)
         {
-            builder.ToTable("Medications");
+            builder.ToTable("Medication");
 
             builder.HasKey(x => x.Id);
 
