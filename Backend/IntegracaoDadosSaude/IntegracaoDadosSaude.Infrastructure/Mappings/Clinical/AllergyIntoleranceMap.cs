@@ -4,11 +4,11 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace IntegracaoDadosSaude.Infrastructure.Mappings.Clinical
 {
-    public class AllergyMap : IEntityTypeConfiguration<Allergy>
+    public class AllergyIntoleranceMap : IEntityTypeConfiguration<AllergyIntolerance>
     {
-        public void Configure(EntityTypeBuilder<Allergy> builder)
+        public void Configure(EntityTypeBuilder<AllergyIntolerance> builder)
         {
-            builder.ToTable("Allergies");
+            builder.ToTable("AllergyIntolerances");
 
             builder.HasKey(x => x.Id);
 

@@ -23,7 +23,7 @@ namespace IntegracaoDadosSaude.Infrastructure.Context
 
         public DbSet<AccessLog> AccessLogs { get; set; }
 
-        public DbSet<Allergy> Allergies { get; set; }
+        public DbSet<AllergyIntolerance> AllergyIntolerances { get; set; }
 
         public DbSet<Condition> Conditions { get; set; }
 

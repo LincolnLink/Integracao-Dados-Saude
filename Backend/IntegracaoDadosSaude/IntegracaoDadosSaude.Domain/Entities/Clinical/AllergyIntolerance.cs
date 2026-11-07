@@ -1,6 +1,6 @@
 ﻿namespace IntegracaoDadosSaude.Domain.Entities.Clinical
 {
-    public class Allergy
+    public class AllergyIntolerance
     {
         public Guid Id { get; set; }
 

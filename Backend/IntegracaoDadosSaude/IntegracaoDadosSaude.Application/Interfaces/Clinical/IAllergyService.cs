@@ -4,11 +4,11 @@ namespace IntegracaoDadosSaude.Application.Interfaces.Clinical
 {
     public interface IAllergyService
     {
-        Task<IEnumerable<AllergyDto>> GetByPatientIdAsync(Guid patientId);
+        Task<IEnumerable<AllergyIntoleranceDto>> GetByPatientIdAsync(Guid patientId);
 
-        Task<AllergyDto?> GetByIdAsync(Guid id);
+        Task<AllergyIntoleranceDto?> GetByIdAsync(Guid id);
 
-        Task<AllergyDto> CreateAsync(CreateAllergyDto dto);
+        Task<AllergyIntoleranceDto> CreateAsync(CreateAllergyIntoleranceDto dto);
 
         Task<bool> UpdateAsync(Guid id, UpdateAllergyDto dto);
     }

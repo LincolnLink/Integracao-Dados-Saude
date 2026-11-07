@@ -5,13 +5,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace IntegracaoDadosSaude.Infrastructure.Repositories.Clinical
 {
-    public class AllergyRepository : GenericRepository<Allergy>, IAllergyRepository
+    public class AllergyIntoleranceRepository : GenericRepository<AllergyIntolerance>, IAllergyIntoleranceRepository
     {
-        public AllergyRepository(AppDbContext context) : base(context)
+        public AllergyIntoleranceRepository(AppDbContext context) : base(context)
         {
         }
 
-        public async Task<IEnumerable<Allergy>> GetByPatientIdAsync(Guid patientId)
+        public async Task<IEnumerable<AllergyIntolerance>> GetByPatientIdAsync(Guid patientId)
         {
             return await _dbSet
                 .Where(a => a.PatientId == patientId)

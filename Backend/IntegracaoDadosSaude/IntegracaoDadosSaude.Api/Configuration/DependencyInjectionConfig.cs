@@ -32,7 +32,7 @@ namespace IntegracaoDadosSaude.Api.Configuration
             services.AddScoped<IAccessLogRepository, AccessLogRepository>();
 
             // Repositórios clínicos
-            services.AddScoped<IAllergyRepository, AllergyRepository>();
+            services.AddScoped<IAllergyIntoleranceRepository, AllergyIntoleranceRepository>();
             services.AddScoped<IConditionRepository, ConditionRepository>();
             services.AddScoped<IImmunizationRepository, ImmunizationRepository>();
             services.AddScoped<IMedicationRepository, MedicationRepository>();
