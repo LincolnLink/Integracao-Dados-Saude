@@ -4,6 +4,6 @@ namespace IntegracaoDadosSaude.Domain.Interfaces.Repositories
 {
     public interface IPatientRepository : IGenericRepository<Patient>
     {
-        Task<Patient?> GetByCpfAsync(string cpf);
+        Task<Patient?> GetByIdentifierAsync(string system, string value);
     }
 }

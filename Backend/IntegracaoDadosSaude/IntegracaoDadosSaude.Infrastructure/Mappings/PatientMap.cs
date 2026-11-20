@@ -14,23 +14,15 @@ namespace IntegracaoDadosSaude.Infrastructure.Mappings
 
             builder.Property(x => x.Id)
                 .ValueGeneratedNever();
-
-            builder.Property(x => x.Cpf)
-                .IsRequired()
-                .HasMaxLength(11);
-
-            builder.HasIndex(x => x.Cpf)
-                .IsUnique();
-
+                        
             builder.Property(x => x.Name)
                 .IsRequired()
                 .HasMaxLength(200);
 
-            builder.Property(x => x.BirthDate)
-                .IsRequired()
+            builder.Property(x => x.BirthDate)                
                 .HasColumnType("date");
 
-            builder.Property(x => x.IsActive)
+            builder.Property(x => x.Active)
                 .IsRequired();
 
             builder.Property(x => x.CreatedAt)
