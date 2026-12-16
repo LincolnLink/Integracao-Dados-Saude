@@ -7,12 +7,9 @@ namespace IntegracaoDadosSaude.Infrastructure.Repositories
 {
     public class PatientRepository : GenericRepository<Patient>, IPatientRepository
     {
-
-        private readonly AppDbContext _context;
-
         public PatientRepository(AppDbContext context) : base(context)
         {
-            _context = context;
+            
         }
         
         public async Task<Patient?> GetByIdentifierAsync(string system, string value)

@@ -1,17 +1,10 @@
-﻿namespace IntegracaoDadosSaude.Application.DTOs.Patient
+﻿using System.Text.Json.Serialization;
+
+namespace IntegracaoDadosSaude.Application.DTOs.Patient
 {
-    public class PatientDto
+    public class PatientDto : CreatePatientDto
     {
-        public Guid Id { get; set; }
-
-        public string Cpf { get; set; } = string.Empty;
-
-        public string Name { get; set; } = string.Empty;
-
-        public DateOnly BirthDate { get; set; }
-
-        public bool IsActive { get; set; }
-
-        public DateTime CreatedAt { get; set; }
+        [JsonPropertyName("id")]
+        public string Id { get; set; } = string.Empty;
     }
 }

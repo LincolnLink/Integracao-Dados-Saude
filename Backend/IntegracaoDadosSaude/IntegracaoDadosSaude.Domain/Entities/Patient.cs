@@ -4,7 +4,10 @@
     {
         public Guid Id { get; set; }
 
-        public string Name { get; set; } = string.Empty;
+        public ICollection<PatientName> Name { get; set; }
+            = new List<PatientName>();
+
+        public string? Gender { get; set; }
 
         public DateOnly? BirthDate { get; set; }
 
