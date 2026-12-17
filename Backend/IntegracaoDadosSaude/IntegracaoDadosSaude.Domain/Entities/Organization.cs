@@ -12,6 +12,7 @@
 
         public ICollection<OrganizationIdentifier> Identifier { get; set; } = new List<OrganizationIdentifier>();
 
-        public ICollection<Practitioner> Practitioners { get; set; } = new List<Practitioner>();
+        public ICollection<PractitionerRole> PractitionerRoles { get; set; }
+    = new List<PractitionerRole>();
     }
 }

@@ -17,8 +17,8 @@
         public bool IsActive { get; set; } = true;
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-
-        public ICollection<Organization> Organizations { get; set; }
-            = new List<Organization>();
+                
+        public ICollection<PractitionerRole> PractitionerRoles { get; set; }
+    = new List<PractitionerRole>();
     }
 }

@@ -35,6 +35,10 @@ namespace IntegracaoDadosSaude.Infrastructure.Context
 
         public DbSet<Procedure> Procedures { get; set; }
 
+        public DbSet<ImportHistory> ImportHistories { get; set; }
+
+        public DbSet<PractitionerRole> PractitionerRoles { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

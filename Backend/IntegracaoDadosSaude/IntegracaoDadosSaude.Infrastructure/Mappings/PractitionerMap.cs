@@ -47,11 +47,7 @@ namespace IntegracaoDadosSaude.Infrastructure.Mappings
 
             builder.Property(x => x.CreatedAt)
                 .IsRequired();
-
-            // Relacionamento N:N com Organization
-            builder.HasMany(x => x.Organizations)
-                .WithMany(x => x.Practitioners)
-                .UsingEntity(j => j.ToTable("ProfessionalOrganizations"));
+            
         }
     }
 }
