@@ -4,21 +4,25 @@
     {
         public Guid Id { get; set; }
 
-        public string Name { get; set; } = string.Empty;
+        public ICollection<PractitionerIdentifier> Identifier { get; set; }
+            = new List<PractitionerIdentifier>();
 
-        public string CouncilType { get; set; } = string.Empty;
+        public bool? Active { get; set; }
 
-        public string RegistrationNumber { get; set; } = string.Empty;
+        public ICollection<PractitionerName> Name { get; set; }
+            = new List<PractitionerName>();
 
-        public string RegistrationState { get; set; } = string.Empty;
+        public ICollection<PractitionerTelecom> Telecom { get; set; }
+            = new List<PractitionerTelecom>();
 
-        public string Specialty { get; set; } = string.Empty;
+        public ICollection<PractitionerAddress> Address { get; set; }
+            = new List<PractitionerAddress>();
 
-        public bool IsActive { get; set; } = true;
+        public string? Gender { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-                
+
         public ICollection<PractitionerRole> PractitionerRoles { get; set; }
-    = new List<PractitionerRole>();
+            = new List<PractitionerRole>();
     }
 }

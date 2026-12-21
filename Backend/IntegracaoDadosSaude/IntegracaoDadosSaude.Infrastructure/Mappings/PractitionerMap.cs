@@ -16,38 +16,15 @@ namespace IntegracaoDadosSaude.Infrastructure.Mappings
             builder.Property(x => x.Id)
                 .ValueGeneratedNever();
 
-            builder.Property(x => x.Name)
-                .IsRequired()
-                .HasMaxLength(200);
+            builder.Property(x => x.Active)
+                .IsRequired(false);
 
-            builder.Property(x => x.CouncilType)
-                .IsRequired()
-                .HasMaxLength(20);
-
-            builder.Property(x => x.RegistrationNumber)
-                .IsRequired()
-                .HasMaxLength(30);
-
-            builder.Property(x => x.RegistrationState)
-                .IsRequired()
-                .HasMaxLength(2);
-
-            builder.Property(x => x.Specialty)
-                .HasMaxLength(150);
-
-            builder.HasIndex(x => new
-            {
-                x.CouncilType,
-                x.RegistrationNumber,
-                x.RegistrationState
-            }).IsUnique();
-
-            builder.Property(x => x.IsActive)
-                .IsRequired();
+            builder.Property(x => x.Gender)
+                .HasMaxLength(10)
+                .IsRequired(false);
 
             builder.Property(x => x.CreatedAt)
                 .IsRequired();
-            
         }
     }
 }
