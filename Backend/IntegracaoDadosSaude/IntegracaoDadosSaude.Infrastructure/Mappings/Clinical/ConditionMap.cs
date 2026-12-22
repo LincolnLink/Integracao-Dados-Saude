@@ -20,34 +20,46 @@ namespace IntegracaoDadosSaude.Infrastructure.Mappings.Clinical
                 .HasForeignKey(x => x.PatientId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(x => x.Practitioner)
+            builder.HasOne(x => x.Encounter)
                 .WithMany()
-                .HasForeignKey(x => x.ProfessionalId)
+                .HasForeignKey(x => x.EncounterId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(x => x.Organization)
-                .WithMany()
-                .HasForeignKey(x => x.OrganizationId)
-                .OnDelete(DeleteBehavior.Restrict);
+            builder.Property(x => x.ClinicalStatusSystem)
+                .HasMaxLength(300);
 
-            builder.Property(x => x.Name)
-                .IsRequired()
+            builder.Property(x => x.ClinicalStatusCode)
+                .HasMaxLength(50);
+
+            builder.Property(x => x.VerificationStatusSystem)
+                .HasMaxLength(300);
+
+            builder.Property(x => x.VerificationStatusCode)
+                .HasMaxLength(50);
+
+            builder.Property(x => x.CodeSystem)
+                .HasMaxLength(300);
+
+            builder.Property(x => x.CodeValue)
+                .HasMaxLength(150);
+
+            builder.Property(x => x.CodeDisplay)
                 .HasMaxLength(200);
 
-            builder.Property(x => x.Description)
-                .HasMaxLength(1000);
+            builder.Property(x => x.CodeText)
+                .HasMaxLength(500);
 
-            builder.Property(x => x.RecordedAt)
-                .IsRequired();
+            builder.Property(x => x.OnsetDateTime)
+                .HasColumnType("datetimeoffset(3)");
 
-            builder.Property(x => x.IsActive)
-                .IsRequired();
+            builder.Property(x => x.AbatementDateTime)
+                .HasColumnType("datetimeoffset(3)");
+
+            builder.Property(x => x.RecordedDate)
+                .HasColumnType("datetimeoffset(3)");
 
             builder.HasIndex(x => x.PatientId);
-
-            builder.HasIndex(x => x.ProfessionalId);
-
-            builder.HasIndex(x => x.OrganizationId);
+            builder.HasIndex(x => x.EncounterId);
         }
     }
 }

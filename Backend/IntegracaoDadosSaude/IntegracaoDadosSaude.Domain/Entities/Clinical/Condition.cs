@@ -7,18 +7,22 @@
         public Guid PatientId { get; set; }
         public Patient Patient { get; set; } = null!;
 
-        public Guid ProfessionalId { get; set; }
-        public Practitioner Practitioner { get; set; } = null!;
+        public Guid? EncounterId { get; set; }
+        public Encounter? Encounter { get; set; }
 
-        public Guid OrganizationId { get; set; }
-        public Organization Organization { get; set; } = null!;
+        public string? ClinicalStatusSystem { get; set; }
+        public string? ClinicalStatusCode { get; set; }
 
-        public string Name { get; set; } = string.Empty;
+        public string? VerificationStatusSystem { get; set; }
+        public string? VerificationStatusCode { get; set; }
 
-        public string? Description { get; set; }
+        public string? CodeSystem { get; set; }
+        public string? CodeValue { get; set; }
+        public string? CodeDisplay { get; set; }
+        public string? CodeText { get; set; }
 
-        public DateTime RecordedAt { get; set; } = DateTime.UtcNow;
-
-        public bool IsActive { get; set; } = true;
+        public DateTimeOffset? OnsetDateTime { get; set; }
+        public DateTimeOffset? AbatementDateTime { get; set; }
+        public DateTimeOffset? RecordedDate { get; set; }
     }
 }
