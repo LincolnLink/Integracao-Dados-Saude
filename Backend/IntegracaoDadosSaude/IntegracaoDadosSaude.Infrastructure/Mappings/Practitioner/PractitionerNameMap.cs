@@ -1,23 +1,24 @@
-﻿using IntegracaoDadosSaude.Domain.Entities;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using IntegracaoDadosSaude.Domain.Entities;
 
 namespace IntegracaoDadosSaude.Infrastructure.Mappings
 {
-    public class PatientNameMap : IEntityTypeConfiguration<PatientName>
+    public class PractitionerNameMap
+        : IEntityTypeConfiguration<PractitionerName>
     {
-        public void Configure(EntityTypeBuilder<PatientName> builder)
+        public void Configure(EntityTypeBuilder<PractitionerName> builder)
         {
-            builder.ToTable("PatientName");
+            builder.ToTable("PractitionerName");
 
             builder.HasKey(x => x.Id);
 
             builder.Property(x => x.Id)
                 .ValueGeneratedNever();
 
-            builder.HasOne(x => x.Patient)
+            builder.HasOne(x => x.Practitioner)
                 .WithMany(x => x.Name)
-                .HasForeignKey(x => x.PatientId)
+                .HasForeignKey(x => x.PractitionerId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.Property(x => x.Use)
@@ -32,7 +33,13 @@ namespace IntegracaoDadosSaude.Infrastructure.Mappings
             builder.PrimitiveCollection(x => x.Given)
                 .HasColumnType("nvarchar(max)");
 
-            builder.HasIndex(x => x.PatientId);
+            builder.PrimitiveCollection(x => x.Prefix)
+                .HasColumnType("nvarchar(max)");
+
+            builder.PrimitiveCollection(x => x.Suffix)
+                .HasColumnType("nvarchar(max)");
+
+            builder.HasIndex(x => x.PractitionerId);
         }
     }
 }

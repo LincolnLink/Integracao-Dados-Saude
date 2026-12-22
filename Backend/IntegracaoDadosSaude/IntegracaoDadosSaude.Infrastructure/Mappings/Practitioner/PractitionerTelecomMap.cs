@@ -1,6 +1,6 @@
-﻿using IntegracaoDadosSaude.Domain.Entities;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using IntegracaoDadosSaude.Domain.Entities;
 
 namespace IntegracaoDadosSaude.Infrastructure.Mappings
 {

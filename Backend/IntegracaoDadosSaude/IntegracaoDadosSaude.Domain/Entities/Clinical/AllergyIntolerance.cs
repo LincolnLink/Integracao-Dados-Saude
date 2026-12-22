@@ -1,4 +1,6 @@
-﻿namespace IntegracaoDadosSaude.Domain.Entities.Clinical
+﻿using IntegracaoDadosSaude.Domain.Entities;
+
+namespace IntegracaoDadosSaude.Domain.Entities.Clinical
 {
     public class AllergyIntolerance
     {

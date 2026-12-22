@@ -1,4 +1,5 @@
-﻿namespace IntegracaoDadosSaude.Domain.Entities
+﻿
+namespace IntegracaoDadosSaude.Domain.Entities
 {
     public class AccessLog
     {
@@ -11,7 +12,7 @@
         public Practitioner Practitioner { get; set; } = null!;
 
         public Guid OrganizationId { get; set; }
-        public Organization Organization { get; set; } = null!;
+        public IntegracaoDadosSaude.Domain.Entities.Organization Organization { get; set; } = null!;
 
         public string Action { get; set; } = string.Empty;
 

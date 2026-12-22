@@ -1,5 +1,4 @@
-﻿
-namespace IntegracaoDadosSaude.Domain.Entities.Clinical
+﻿namespace IntegracaoDadosSaude.Domain.Entities.Clinical
 {
     /// <summary>
     /// Laudos e documentos

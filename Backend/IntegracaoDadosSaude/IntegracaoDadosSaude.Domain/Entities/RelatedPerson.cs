@@ -1,4 +1,5 @@
-﻿namespace IntegracaoDadosSaude.Domain.Entities
+﻿
+namespace IntegracaoDadosSaude.Domain.Entities
 {
     /// <summary>
     /// Familiar ou responsável
