@@ -11,7 +11,7 @@
 
         public DateOnly? BirthDate { get; set; }
 
-        public bool Active { get; set; } = true;
+        public bool? Active { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

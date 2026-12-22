@@ -12,7 +12,12 @@
 
         public ICollection<OrganizationIdentifier> Identifier { get; set; } = new List<OrganizationIdentifier>();
 
-        public ICollection<PractitionerRole> PractitionerRoles { get; set; }
-    = new List<PractitionerRole>();
+        public ICollection<PractitionerRole> PractitionerRoles { get; set; } = new List<PractitionerRole>();
+
+        public ICollection<OrganizationType> Type { get; set; } = new List<OrganizationType>();
+
+        public ICollection<OrganizationAddress> Address { get; set; } = new List<OrganizationAddress>();
+
+        public ICollection<OrganizationTelecom> Telecom { get; set; } = new List<OrganizationTelecom>();
     }
 }

@@ -16,7 +16,7 @@ namespace IntegracaoDadosSaude.Infrastructure.Mappings
                 .ValueGeneratedNever();
 
             builder.Property(x => x.Active)
-                .IsRequired();
+                .IsRequired(false);
 
             builder.Property(x => x.Gender)
                 .HasMaxLength(10);

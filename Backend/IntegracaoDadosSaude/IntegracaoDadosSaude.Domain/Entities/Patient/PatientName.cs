@@ -14,5 +14,9 @@
         public string? Family { get; set; }
 
         public List<string> Given { get; set; } = new();
+
+        public List<string> Prefix { get; set; } = new();
+
+        public List<string> Suffix { get; set; } = new();
     }
 }

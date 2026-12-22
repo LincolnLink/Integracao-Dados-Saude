@@ -29,8 +29,11 @@ namespace IntegracaoDadosSaude.Infrastructure.Mappings
                 .HasForeignKey(x => x.PatientId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasIndex(x => new { x.System, x.Value })
-                .IsUnique();
+            builder.HasIndex(x => new
+            {
+                x.System,
+                x.Value
+            });
 
             builder.HasIndex(x => x.PatientId);
         }

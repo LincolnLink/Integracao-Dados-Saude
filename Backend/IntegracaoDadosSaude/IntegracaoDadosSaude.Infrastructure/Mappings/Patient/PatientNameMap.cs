@@ -33,6 +33,12 @@ namespace IntegracaoDadosSaude.Infrastructure.Mappings
                 .HasColumnType("nvarchar(max)");
 
             builder.HasIndex(x => x.PatientId);
+
+            builder.PrimitiveCollection(x => x.Prefix)
+                .HasColumnType("nvarchar(max)");
+
+            builder.PrimitiveCollection(x => x.Suffix)
+                .HasColumnType("nvarchar(max)");
         }
     }
 }
