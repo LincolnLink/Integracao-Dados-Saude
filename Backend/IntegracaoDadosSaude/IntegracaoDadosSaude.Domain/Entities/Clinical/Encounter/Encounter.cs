@@ -22,7 +22,12 @@
         public DateTime? PeriodStart { get; set; }
         public DateTime? PeriodEnd { get; set; }
 
-        public ICollection<EncounterParticipant> Participants { get; set; }
-            = new List<EncounterParticipant>();
+        public ICollection<EncounterParticipant> Participants { get; set; } = new List<EncounterParticipant>();
+
+        public ICollection<EncounterType> Type { get; set; } = new List<EncounterType>();
+
+        public ICollection<EncounterReasonCode> ReasonCode { get; set; } = new List<EncounterReasonCode>();
+
+        public EncounterHospitalization? Hospitalization { get; set; }
     }
 }

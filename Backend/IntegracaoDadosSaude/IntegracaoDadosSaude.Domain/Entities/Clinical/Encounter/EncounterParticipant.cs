@@ -5,13 +5,16 @@
     /// </summary>
     public class EncounterParticipant
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; set; } = Guid.NewGuid();
 
         public Guid EncounterId { get; set; }
         public Encounter Encounter { get; set; } = null!;
 
-        public Guid PractitionerRoleId { get; set; }
-        public PractitionerRole PractitionerRole { get; set; } = null!;
+        public Guid? PractitionerId { get; set; }
+        public Practitioner? Practitioner { get; set; }
+
+        public Guid? PractitionerRoleId { get; set; }
+        public PractitionerRole? PractitionerRole { get; set; }
 
         public DateTime? PeriodStart { get; set; }
         public DateTime? PeriodEnd { get; set; }
