@@ -20,40 +20,36 @@ namespace IntegracaoDadosSaude.Infrastructure.Mappings.Clinical
                 .HasForeignKey(x => x.PatientId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(x => x.Practitioner)
+            builder.HasOne(x => x.Encounter)
                 .WithMany()
-                .HasForeignKey(x => x.ProfessionalId)
+                .HasForeignKey(x => x.EncounterId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(x => x.Organization)
-                .WithMany()
-                .HasForeignKey(x => x.OrganizationId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.Property(x => x.VaccineName)
+            builder.Property(x => x.Status)
                 .IsRequired()
+                .HasMaxLength(30);
+
+            builder.Property(x => x.VaccineCodeSystem)
+                .HasMaxLength(300);
+
+            builder.Property(x => x.VaccineCodeValue)
+                .HasMaxLength(150);
+
+            builder.Property(x => x.VaccineCodeDisplay)
                 .HasMaxLength(200);
 
-            builder.Property(x => x.Dose)
-                .HasMaxLength(50);
+            builder.Property(x => x.VaccineCodeText)
+                .HasMaxLength(500);
 
-            builder.Property(x => x.LotNumber)
-                .HasMaxLength(100);
-
-            builder.Property(x => x.AdministeredAt)
+            builder.Property(x => x.OccurrenceDateTime)
+                .HasColumnType("datetimeoffset(3)")
                 .IsRequired();
 
-            builder.Property(x => x.RecordedAt)
-                .IsRequired();
-
-            builder.Property(x => x.IsActive)
+            builder.Property(x => x.PrimarySource)
                 .IsRequired();
 
             builder.HasIndex(x => x.PatientId);
-
-            builder.HasIndex(x => x.ProfessionalId);
-
-            builder.HasIndex(x => x.OrganizationId);
+            builder.HasIndex(x => x.EncounterId);
         }
     }
 }

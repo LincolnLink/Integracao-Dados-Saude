@@ -7,22 +7,18 @@
         public Guid PatientId { get; set; }
         public Patient Patient { get; set; } = null!;
 
-        public Guid ProfessionalId { get; set; }
-        public Practitioner Practitioner { get; set; } = null!;
+        public Guid? EncounterId { get; set; }
+        public Encounter? Encounter { get; set; }
 
-        public Guid OrganizationId { get; set; }
-        public Organization Organization { get; set; } = null!;
+        public string Status { get; set; } = string.Empty;
 
-        public string VaccineName { get; set; } = string.Empty;
+        public string? VaccineCodeSystem { get; set; }
+        public string? VaccineCodeValue { get; set; }
+        public string? VaccineCodeDisplay { get; set; }
+        public string? VaccineCodeText { get; set; }
 
-        public string? Dose { get; set; }
+        public DateTimeOffset OccurrenceDateTime { get; set; }
 
-        public string? LotNumber { get; set; }
-
-        public DateTime AdministeredAt { get; set; }
-
-        public DateTime RecordedAt { get; set; } = DateTime.UtcNow;
-
-        public bool IsActive { get; set; } = true;
+        public bool PrimarySource { get; set; }
     }
 }
