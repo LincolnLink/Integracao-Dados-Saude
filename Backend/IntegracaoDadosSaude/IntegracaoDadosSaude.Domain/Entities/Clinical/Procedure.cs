@@ -7,20 +7,20 @@
         public Guid PatientId { get; set; }
         public Patient Patient { get; set; } = null!;
 
-        public Guid ProfessionalId { get; set; }
-        public Practitioner Practitioner { get; set; } = null!;
+        public Guid? EncounterId { get; set; }
+        public Encounter? Encounter { get; set; }
 
-        public Guid OrganizationId { get; set; }
-        public Organization Organization { get; set; } = null!;
+        public string Status { get; set; } = string.Empty;
 
-        public string Name { get; set; } = string.Empty;
+        public string? CodeSystem { get; set; }
+        public string? CodeValue { get; set; }
+        public string? CodeDisplay { get; set; }
+        public string? CodeText { get; set; }
 
-        public string? Description { get; set; }
+        public DateTimeOffset? PerformedStart { get; set; }
+        public DateTimeOffset? PerformedEnd { get; set; }
 
-        public DateTime PerformedAt { get; set; }
-
-        public DateTime RecordedAt { get; set; } = DateTime.UtcNow;
-
-        public bool IsActive { get; set; } = true;
+        public ICollection<Condition> ReasonConditions { get; set; }
+            = new List<Condition>();
     }
 }
