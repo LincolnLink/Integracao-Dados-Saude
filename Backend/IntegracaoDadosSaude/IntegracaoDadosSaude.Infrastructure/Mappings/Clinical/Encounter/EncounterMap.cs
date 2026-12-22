@@ -1,12 +1,12 @@
-﻿using IntegracaoDadosSaude.Domain.Entities.Clinical;
+﻿using EncounterEntity = IntegracaoDadosSaude.Domain.Entities.Clinical.Encounter;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace IntegracaoDadosSaude.Infrastructure.Mappings.Clinical
 {
-    public class EncounterMap : IEntityTypeConfiguration<Encounter>
+    public class EncounterMap : IEntityTypeConfiguration<EncounterEntity>
     {
-        public void Configure(EntityTypeBuilder<Encounter> builder)
+        public void Configure(EntityTypeBuilder<EncounterEntity> builder)
         {
             builder.ToTable("Encounter");
 
@@ -40,10 +40,10 @@ namespace IntegracaoDadosSaude.Infrastructure.Mappings.Clinical
                 .HasMaxLength(200);
 
             builder.Property(x => x.PeriodStart)
-                .HasColumnType("datetime2(3)");
+                .HasColumnType("datetimeoffset(3)");
 
             builder.Property(x => x.PeriodEnd)
-                .HasColumnType("datetime2(3)");
+                .HasColumnType("datetimeoffset(3)");
 
             builder.HasIndex(x => x.PatientId);
             builder.HasIndex(x => x.OrganizationId);

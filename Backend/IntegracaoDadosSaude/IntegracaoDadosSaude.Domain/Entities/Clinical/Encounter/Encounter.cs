@@ -19,8 +19,8 @@
         public string ClassCode { get; set; } = string.Empty;
         public string? ClassDisplay { get; set; }
 
-        public DateTime? PeriodStart { get; set; }
-        public DateTime? PeriodEnd { get; set; }
+        public DateTimeOffset? PeriodStart { get; set; }
+        public DateTimeOffset? PeriodEnd { get; set; }
 
         public ICollection<EncounterParticipant> Participants { get; set; } = new List<EncounterParticipant>();
 

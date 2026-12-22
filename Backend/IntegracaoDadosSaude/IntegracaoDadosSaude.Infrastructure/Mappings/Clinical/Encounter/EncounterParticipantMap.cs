@@ -33,10 +33,10 @@ namespace IntegracaoDadosSaude.Infrastructure.Mappings.Clinical
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.Property(x => x.PeriodStart)
-                .HasColumnType("datetime2(3)");
+                .HasColumnType("datetimeoffset(3)");
 
             builder.Property(x => x.PeriodEnd)
-                .HasColumnType("datetime2(3)");
+                .HasColumnType("datetimeoffset(3)");
 
             builder.HasIndex(x => x.EncounterId);
             builder.HasIndex(x => x.PractitionerId);

@@ -16,7 +16,7 @@
         public Guid? PractitionerRoleId { get; set; }
         public PractitionerRole? PractitionerRole { get; set; }
 
-        public DateTime? PeriodStart { get; set; }
-        public DateTime? PeriodEnd { get; set; }
+        public DateTimeOffset? PeriodStart { get; set; }
+        public DateTimeOffset? PeriodEnd { get; set; }
     }
 }
