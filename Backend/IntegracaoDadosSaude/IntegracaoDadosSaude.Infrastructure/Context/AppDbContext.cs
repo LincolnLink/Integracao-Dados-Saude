@@ -20,8 +20,6 @@ namespace IntegracaoDadosSaude.Infrastructure.Context
 
         public DbSet<Patient> Patients { get; set; }
 
-        public DbSet<Consent> Consents { get; set; }
-
         public DbSet<AccessLog> AccessLogs { get; set; }
 
         public DbSet<AllergyIntolerance> AllergyIntolerances { get; set; }
