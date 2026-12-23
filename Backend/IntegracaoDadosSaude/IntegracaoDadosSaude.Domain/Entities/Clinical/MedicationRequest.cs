@@ -16,18 +16,21 @@
         public Guid? RequesterPractitionerId { get; set; }
         public Practitioner? RequesterPractitioner { get; set; }
 
-        public Guid? MedicationId { get; set; }
-        public Medication? Medication { get; set; }
+        public string Status { get; set; } = string.Empty;
+        public string Intent { get; set; } = string.Empty;
 
         public string? MedicationCodeSystem { get; set; }
         public string? MedicationCode { get; set; }
         public string? MedicationDisplay { get; set; }
+        public string? MedicationText { get; set; }
 
-        public string Status { get; set; } = string.Empty;
-        public string Intent { get; set; } = string.Empty;
+        public DateTimeOffset? AuthoredOn { get; set; }
 
-        public DateTime? AuthoredOn { get; set; }
+        // Preserva o array dosageInstruction do FHIR.
+        public string? DosageInstructionJson { get; set; }
 
-        public string? DosageInstructionText { get; set; }
+        // Motivos da prescrição (Condition).
+        public ICollection<Condition> ReasonConditions { get; set; }
+            = new List<Condition>();
     }
 }

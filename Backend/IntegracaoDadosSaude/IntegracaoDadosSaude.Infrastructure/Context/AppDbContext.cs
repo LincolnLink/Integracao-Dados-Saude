@@ -27,9 +27,7 @@ namespace IntegracaoDadosSaude.Infrastructure.Context
 
         public DbSet<Condition> Conditions { get; set; }
 
-        public DbSet<Immunization> Immunizations { get; set; }
-
-        public DbSet<Medication> Medications { get; set; }
+        public DbSet<Immunization> Immunizations { get; set; }               
 
         public DbSet<Observation> Observations { get; set; }
 

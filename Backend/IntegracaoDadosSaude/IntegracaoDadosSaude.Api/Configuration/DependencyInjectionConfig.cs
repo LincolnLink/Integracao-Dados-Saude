@@ -35,7 +35,6 @@ namespace IntegracaoDadosSaude.Api.Configuration
             services.AddScoped<IAllergyIntoleranceRepository, AllergyIntoleranceRepository>();
             services.AddScoped<IConditionRepository, ConditionRepository>();
             services.AddScoped<IImmunizationRepository, ImmunizationRepository>();
-            services.AddScoped<IMedicationRepository, MedicationRepository>();
             services.AddScoped<IObservationRepository, ObservationRepository>();
             services.AddScoped<IProcedureRepository, ProcedureRepository>();
 
