@@ -1,4 +1,5 @@
 ﻿using IntegracaoDadosSaude.Domain.Entities;
+using IntegracaoDadosSaude.Domain.Entities.Auditing;
 using IntegracaoDadosSaude.Domain.Entities.Clinical;
 using Microsoft.EntityFrameworkCore;
 
@@ -36,6 +37,12 @@ namespace IntegracaoDadosSaude.Infrastructure.Context
         public DbSet<ImportHistory> ImportHistories { get; set; }
 
         public DbSet<PractitionerRole> PractitionerRoles { get; set; }
+
+        public DbSet<MedicationRequest> MedicationRequests { get; set; }
+
+        public DbSet<MedicationAdministration> MedicationAdministrations { get; set; }
+
+        public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

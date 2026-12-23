@@ -7,7 +7,7 @@
     /// </summary>
     public class AuditEventAgent
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; set; } = Guid.NewGuid();
 
         public Guid AuditEventId { get; set; }
         public AuditEvent AuditEvent { get; set; } = null!;
@@ -24,3 +24,4 @@
         public string? TypeDisplay { get; set; }
     }
 }
+

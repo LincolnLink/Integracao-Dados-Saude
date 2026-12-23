@@ -1,11 +1,9 @@
-﻿namespace IntegracaoDadosSaude.Domain.Entities.Auditing
+﻿
+namespace IntegracaoDadosSaude.Domain.Entities.Auditing
 {
-    /// <summary>
-    /// Auditoria de eventos
-    /// </summary>
     public class AuditEvent
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; set; } = Guid.NewGuid();
 
         public string TypeSystem { get; set; } = string.Empty;
         public string TypeCode { get; set; } = string.Empty;
@@ -17,15 +15,13 @@
         public DateTimeOffset Recorded { get; set; }
             = DateTimeOffset.UtcNow;
 
-        /// <summary>
-        /// O SourceObserverReference representará AuditEvent.source.observer, 
-        /// identificando a entidade que detectou ou registrou o evento. Na Etapa 3, 
-        /// definiremos a referência FHIR válida para nossa aplicação.
-        /// </summary>
         public string SourceObserverReference { get; set; }
             = string.Empty;
 
         public string? SourceSite { get; set; }
+
+        // Campo técnico interno, não é elemento FHIR.
+        public string? RequestId { get; set; }
 
         public ICollection<AuditEventAgent> Agents { get; set; }
             = new List<AuditEventAgent>();

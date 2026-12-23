@@ -1,4 +1,5 @@
-﻿using IntegracaoDadosSaude.Domain.Entities;
+﻿
+using IntegracaoDadosSaude.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -41,16 +42,28 @@ namespace IntegracaoDadosSaude.Infrastructure.Mappings
             builder.Property(x => x.ResourceId)
                 .IsRequired(false);
 
+            builder.Property(x => x.Outcome)
+                .IsRequired()
+                .HasMaxLength(30);
+
             builder.Property(x => x.OccurredAt)
+                .HasColumnType("datetimeoffset(3)")
                 .IsRequired();
 
+            builder.HasIndex(x => x.ActorUserId);
             builder.HasIndex(x => x.PatientId);
-
             builder.HasIndex(x => x.PractitionerId);
-
             builder.HasIndex(x => x.OrganizationId);
-
             builder.HasIndex(x => x.OccurredAt);
+
+            builder.Property(x => x.ActorRole)
+                .HasMaxLength(50);
+
+            builder.Property(x => x.RequestId)
+                .IsRequired()
+                .HasMaxLength(128);
+
+            builder.HasIndex(x => x.RequestId);
         }
     }
 }

@@ -5,7 +5,7 @@
     /// </summary>
     public class AuditEventEntity
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; set; } = Guid.NewGuid();
 
         public Guid AuditEventId { get; set; }
         public AuditEvent AuditEvent { get; set; } = null!;

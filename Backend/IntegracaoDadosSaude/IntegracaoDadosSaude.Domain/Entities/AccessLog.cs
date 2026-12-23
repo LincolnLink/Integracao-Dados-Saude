@@ -3,23 +3,35 @@ namespace IntegracaoDadosSaude.Domain.Entities
 {
     public class AccessLog
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; set; } = Guid.NewGuid();
 
-        public Guid PatientId { get; set; }
-        public Patient Patient { get; set; } = null!;
+        // Conta que realizou a operação (Identity).
+        public Guid? ActorUserId { get; set; }
 
-        public Guid PractitionerId { get; set; }
-        public Practitioner Practitioner { get; set; } = null!;
+        // Contexto do acesso.
+        public Guid? PatientId { get; set; }
+        public Patient? Patient { get; set; }
 
-        public Guid OrganizationId { get; set; }
-        public IntegracaoDadosSaude.Domain.Entities.Organization Organization { get; set; } = null!;
+        public Guid? PractitionerId { get; set; }
+        public Practitioner? Practitioner { get; set; }
 
+        public Guid? OrganizationId { get; set; }
+        public Organization? Organization { get; set; }
+
+        // Operação realizada.
         public string Action { get; set; } = string.Empty;
 
         public string ResourceType { get; set; } = string.Empty;
 
         public Guid? ResourceId { get; set; }
 
-        public DateTime OccurredAt { get; set; } = DateTime.UtcNow;
+        // Ex.: success, denied, error.
+        public string Outcome { get; set; } = string.Empty;
+
+        public DateTimeOffset OccurredAt { get; set; }
+            = DateTimeOffset.UtcNow;
+
+        public string? ActorRole { get; set; }
+        public string RequestId { get; set; } = string.Empty;
     }
 }
