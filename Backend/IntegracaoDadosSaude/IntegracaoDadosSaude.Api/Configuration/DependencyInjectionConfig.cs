@@ -52,6 +52,7 @@ namespace IntegracaoDadosSaude.Api.Configuration
             services.AddScoped<IPatientService, PatientService>();
             services.AddScoped<IPractitionerService, PractitionerService>();
             services.AddScoped<IImportHistoryService, ImportHistoryService>();
+            services.AddScoped<IAccessLogService, AccessLogService>();
 
             // Services - Clinical
             services.AddScoped<IEncounterService, EncounterService>();

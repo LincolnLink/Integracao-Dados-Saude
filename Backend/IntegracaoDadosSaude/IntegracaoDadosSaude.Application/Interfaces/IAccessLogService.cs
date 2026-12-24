@@ -1,15 +1,20 @@
 ﻿using IntegracaoDadosSaude.Application.DTOs.AccessLog;
+using IntegracaoDadosSaude.Domain.Filters;
 
 namespace IntegracaoDadosSaude.Application.Interfaces
 {
     public interface IAccessLogService
     {
-        Task<IEnumerable<AccessLogDto>> GetAllAsync();
+        Task<Guid> RegisterAsync(
+            CreateAccessLogDto dto);
 
-        Task<IEnumerable<AccessLogDto>> GetByPatientIdAsync(Guid patientId);
+        Task<AccessLogDto?> GetByIdAsync(
+            Guid id);
 
-        Task<AccessLogDto?> GetByIdAsync(Guid id);
+        Task<IEnumerable<AccessLogDto>> GetByRequestIdAsync(
+            string requestId);
 
-        Task<AccessLogDto> CreateAsync(CreateAccessLogDto dto);
+        Task<AccessLogPagedResultDto> SearchAsync(
+            AccessLogFilter filter);
     }
 }
