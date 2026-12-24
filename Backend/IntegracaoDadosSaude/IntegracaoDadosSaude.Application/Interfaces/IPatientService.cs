@@ -1,4 +1,5 @@
-﻿using IntegracaoDadosSaude.Application.DTOs.Patient;
+﻿
+using IntegracaoDadosSaude.Application.DTOs.Patient;
 
 namespace IntegracaoDadosSaude.Application.Interfaces
 {
@@ -8,7 +9,9 @@ namespace IntegracaoDadosSaude.Application.Interfaces
 
         Task<PatientDto?> GetByIdAsync(Guid id);
 
-        Task<PatientDto?> GetByCpfAsync(string cpf);
+        Task<PatientDto?> GetByIdentifierAsync(
+            string system,
+            string value);
 
         Task<PatientDto> CreateAsync(CreatePatientDto dto);
 
