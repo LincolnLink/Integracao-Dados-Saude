@@ -43,6 +43,7 @@ namespace IntegracaoDadosSaude.Api.Configuration
 
             // Services - Organization
             services.AddScoped<IOrganizationService, OrganizationService>();
+            services.AddScoped<IPatientService, PatientService>();
 
 
             return services;
