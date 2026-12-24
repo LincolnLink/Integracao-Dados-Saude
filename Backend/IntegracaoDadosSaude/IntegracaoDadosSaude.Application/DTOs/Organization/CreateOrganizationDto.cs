@@ -15,5 +15,15 @@ namespace IntegracaoDadosSaude.Application.DTOs.Organization
 
         [JsonPropertyName("identifier")]
         public List<IdentifierDto> Identifier { get; set; } = new();
+
+        [JsonPropertyName("type")]
+        public List<OrganizationTypeDto> Type { get; set; } = new();
+
+        [JsonPropertyName("address")]
+        public List<OrganizationAddressDto> Address { get; set; } = new();
+
+        [JsonPropertyName("telecom")]
+        public List<OrganizationTelecomDto> Telecom { get; set; } = new();
+
     }
 }
