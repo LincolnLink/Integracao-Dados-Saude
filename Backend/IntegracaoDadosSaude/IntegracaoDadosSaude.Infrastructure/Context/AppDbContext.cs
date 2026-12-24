@@ -42,6 +42,8 @@ namespace IntegracaoDadosSaude.Infrastructure.Context
 
         public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
 
+        public DbSet<Encounter> Encounters { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
