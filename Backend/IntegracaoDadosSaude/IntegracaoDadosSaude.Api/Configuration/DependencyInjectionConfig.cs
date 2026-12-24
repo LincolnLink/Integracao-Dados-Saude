@@ -1,14 +1,15 @@
-﻿using IntegracaoDadosSaude.Domain.Interfaces;
+﻿using FluentValidation;
+using IntegracaoDadosSaude.Application.DTOs.Organization;
+using IntegracaoDadosSaude.Application.Interfaces;
+using IntegracaoDadosSaude.Application.Interfaces.Clinical;
+using IntegracaoDadosSaude.Application.Services;
+using IntegracaoDadosSaude.Application.Services.Clinical;
+using IntegracaoDadosSaude.Application.Validators.Organization;
+using IntegracaoDadosSaude.Domain.Interfaces;
 using IntegracaoDadosSaude.Domain.Interfaces.Repositories;
 using IntegracaoDadosSaude.Domain.Interfaces.Repositories.Clinical;
 using IntegracaoDadosSaude.Infrastructure.Repositories;
 using IntegracaoDadosSaude.Infrastructure.Repositories.Clinical;
-using FluentValidation;
-using IntegracaoDadosSaude.Application.DTOs.Organization;
-using IntegracaoDadosSaude.Application.Validators.Organization;
-using IntegracaoDadosSaude.Application.Interfaces;
-using IntegracaoDadosSaude.Application.Services;
-
 using IntegracaoDadosSaude.Infrastructure.UnitOfWork;
 
 namespace IntegracaoDadosSaude.Api.Configuration
@@ -49,6 +50,7 @@ namespace IntegracaoDadosSaude.Api.Configuration
             services.AddScoped<IPatientService, PatientService>();
             services.AddScoped<IPractitionerService, PractitionerService>();
             services.AddScoped<IEncounterService, EncounterService>();
+            services.AddScoped<IObservationService, ObservationService>();
 
 
             return services;
