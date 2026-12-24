@@ -1,11 +1,11 @@
-﻿namespace IntegracaoDadosSaude.Application.DTOs.Clinical.Allergy
+﻿
+using System.Text.Json.Serialization;
+
+namespace IntegracaoDadosSaude.Application.DTOs.Clinical.Allergy
 {
-    public class UpdateAllergyDto
+    public class UpdateAllergyDto : CreateAllergyIntoleranceDto
     {
-        public string Substance { get; set; } = string.Empty;
-
-        public string? Description { get; set; }
-
-        public bool IsActive { get; set; }
+        [JsonPropertyName("id")]
+        public string? Id { get; set; }
     }
 }

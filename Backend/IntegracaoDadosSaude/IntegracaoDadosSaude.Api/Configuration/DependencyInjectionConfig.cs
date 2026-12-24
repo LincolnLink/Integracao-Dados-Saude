@@ -30,15 +30,14 @@ namespace IntegracaoDadosSaude.Api.Configuration
             services.AddScoped<IOrganizationRepository, OrganizationRepository>();
             services.AddScoped<IPatientRepository, PatientRepository>();
             services.AddScoped<IPractitionerRepository, PractitionerRepository>();
-            services.AddScoped<IEncounterRepository, EncounterRepository>();
-            services.AddScoped<IObservationRepository, ObservationRepository>();
             services.AddScoped<IAccessLogRepository, AccessLogRepository>();
 
             // Repositórios clínicos
             services.AddScoped<IAllergyIntoleranceRepository, AllergyIntoleranceRepository>();
+            services.AddScoped<IEncounterRepository, EncounterRepository>();
+            services.AddScoped<IObservationRepository, ObservationRepository>();
             services.AddScoped<IConditionRepository, ConditionRepository>();
             services.AddScoped<IImmunizationRepository, ImmunizationRepository>();
-            services.AddScoped<IObservationRepository, ObservationRepository>();
             services.AddScoped<IProcedureRepository, ProcedureRepository>();
 
             // FluentValidation - Organization
@@ -49,8 +48,11 @@ namespace IntegracaoDadosSaude.Api.Configuration
             services.AddScoped<IOrganizationService, OrganizationService>();
             services.AddScoped<IPatientService, PatientService>();
             services.AddScoped<IPractitionerService, PractitionerService>();
+
+            // Services - Clinical
             services.AddScoped<IEncounterService, EncounterService>();
             services.AddScoped<IObservationService, ObservationService>();
+            services.AddScoped<IAllergyService, AllergyService>();
 
 
             return services;

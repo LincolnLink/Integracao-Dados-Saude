@@ -1,9 +1,13 @@
-﻿using IntegracaoDadosSaude.Domain.Entities.Clinical;
+﻿
+using IntegracaoDadosSaude.Domain.Entities.Clinical;
+using IntegracaoDadosSaude.Domain.Interfaces.Repositories;
 
 namespace IntegracaoDadosSaude.Domain.Interfaces.Repositories.Clinical
 {
-    public interface IAllergyIntoleranceRepository : IGenericRepository<AllergyIntolerance>
+    public interface IAllergyIntoleranceRepository
+        : IGenericRepository<AllergyIntolerance>
     {
-        Task<IEnumerable<AllergyIntolerance>> GetByPatientIdAsync(Guid patientId);
+        Task<List<AllergyIntolerance>> GetByPatientIdAsync(
+            Guid patientId);
     }
 }
