@@ -1,12 +1,19 @@
-﻿using IntegracaoDadosSaude.Application.DTOs.Clinical.Condition;
+﻿
+using IntegracaoDadosSaude.Application.DTOs.Clinical.Condition;
 
 namespace IntegracaoDadosSaude.Application.Interfaces.Clinical
 {
     public interface IConditionService
     {
-        Task<IEnumerable<ConditionDto>> GetByPatientIdAsync(Guid patientId);
+        Task<IEnumerable<ConditionDto>> GetAllAsync();
 
         Task<ConditionDto?> GetByIdAsync(Guid id);
+
+        Task<IEnumerable<ConditionDto>> GetByPatientIdAsync(
+            Guid patientId);
+
+        Task<IEnumerable<ConditionDto>> GetByEncounterIdAsync(
+            Guid encounterId);
 
         Task<ConditionDto> CreateAsync(CreateConditionDto dto);
 

@@ -1,15 +1,37 @@
-﻿namespace IntegracaoDadosSaude.Application.DTOs.Clinical.Condition
+﻿
+using System.Text.Json.Serialization;
+
+namespace IntegracaoDadosSaude.Application.DTOs.Clinical.Condition
 {
     public class CreateConditionDto
     {
-        public Guid PatientId { get; set; }
+        [JsonPropertyName("resourceType")]
+        public string ResourceType { get; set; } = "Condition";
 
-        public Guid ProfessionalId { get; set; }
+        [JsonPropertyName("subject")]
+        public ConditionReferenceDto Subject { get; set; } = new();
 
-        public Guid OrganizationId { get; set; }
+        [JsonPropertyName("encounter")]
+        public ConditionReferenceDto? Encounter { get; set; }
 
-        public string Name { get; set; } = string.Empty;
+        [JsonPropertyName("clinicalStatus")]
+        public ConditionCodeableConceptDto? ClinicalStatus
+        { get; set; }
 
-        public string? Description { get; set; }
+        [JsonPropertyName("verificationStatus")]
+        public ConditionCodeableConceptDto? VerificationStatus
+        { get; set; }
+
+        [JsonPropertyName("code")]
+        public ConditionCodeableConceptDto? Code { get; set; }
+
+        [JsonPropertyName("onsetDateTime")]
+        public DateTimeOffset? OnsetDateTime { get; set; }
+
+        [JsonPropertyName("abatementDateTime")]
+        public DateTimeOffset? AbatementDateTime { get; set; }
+
+        [JsonPropertyName("recordedDate")]
+        public DateTimeOffset? RecordedDate { get; set; }
     }
 }

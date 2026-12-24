@@ -1,11 +1,11 @@
-﻿namespace IntegracaoDadosSaude.Application.DTOs.Clinical.Condition
+﻿
+using System.Text.Json.Serialization;
+
+namespace IntegracaoDadosSaude.Application.DTOs.Clinical.Condition
 {
-    public class UpdateConditionDto
+    public class UpdateConditionDto : CreateConditionDto
     {
-        public string Name { get; set; } = string.Empty;
-
-        public string? Description { get; set; }
-
-        public bool IsActive { get; set; }
+        [JsonPropertyName("id")]
+        public string? Id { get; set; }
     }
 }
