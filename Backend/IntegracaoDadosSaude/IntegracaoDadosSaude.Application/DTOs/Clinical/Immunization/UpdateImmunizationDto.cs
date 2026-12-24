@@ -1,13 +1,10 @@
-﻿namespace IntegracaoDadosSaude.Application.DTOs.Clinical.Immunization
+﻿using System.Text.Json.Serialization;
+
+namespace IntegracaoDadosSaude.Application.DTOs.Clinical.Immunization
 {
-    public class UpdateImmunizationDto
+    public class UpdateImmunizationDto : CreateImmunizationDto
     {
-        public string Name { get; set; } = string.Empty;
-
-        public string? Description { get; set; }
-
-        public DateTime AdministeredAt { get; set; }
-
-        public bool IsActive { get; set; }
+        [JsonPropertyName("id")]
+        public required string Id { get; set; }
     }
 }

@@ -1,17 +1,29 @@
-﻿namespace IntegracaoDadosSaude.Application.DTOs.Clinical.Immunization
+﻿using System.Text.Json.Serialization;
+
+namespace IntegracaoDadosSaude.Application.DTOs.Clinical.Immunization
 {
     public class CreateImmunizationDto
     {
-        public Guid PatientId { get; set; }
+        [JsonPropertyName("resourceType")]
+        public required string ResourceType { get; set; }
 
-        public Guid ProfessionalId { get; set; }
+        [JsonPropertyName("status")]
+        public required string Status { get; set; }
 
-        public Guid OrganizationId { get; set; }
+        [JsonPropertyName("vaccineCode")]
+        public required ImmunizationCodeableConceptDto VaccineCode { get; set; }
 
-        public string Name { get; set; } = string.Empty;
+        [JsonPropertyName("patient")]
+        public required ImmunizationReferenceDto Patient { get; set; }
 
-        public string? Description { get; set; }
+        [JsonPropertyName("encounter")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public ImmunizationReferenceDto? Encounter { get; set; }
 
-        public DateTime AdministeredAt { get; set; }
+        [JsonPropertyName("occurrenceDateTime")]
+        public required DateTimeOffset OccurrenceDateTime { get; set; }
+
+        [JsonPropertyName("primarySource")]
+        public required bool PrimarySource { get; set; }
     }
 }
