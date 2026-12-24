@@ -1,15 +1,29 @@
-﻿namespace IntegracaoDadosSaude.Application.DTOs.Practitioner
+﻿
+using System.Text.Json.Serialization;
+
+namespace IntegracaoDadosSaude.Application.DTOs.Practitioner
 {
     public class CreatePractitionerDto
     {
-        public string Name { get; set; } = string.Empty;
+        [JsonPropertyName("resourceType")]
+        public string ResourceType { get; set; } = "Practitioner";
 
-        public string CouncilType { get; set; } = string.Empty;
+        [JsonPropertyName("identifier")]
+        public List<PractitionerIdentifierDto> Identifier { get; set; } = new();
 
-        public string RegistrationNumber { get; set; } = string.Empty;
+        [JsonPropertyName("active")]
+        public bool? Active { get; set; }
 
-        public string RegistrationState { get; set; } = string.Empty;
+        [JsonPropertyName("name")]
+        public List<PractitionerNameDto> Name { get; set; } = new();
 
-        public Guid OrganizationId { get; set; }
+        [JsonPropertyName("telecom")]
+        public List<PractitionerTelecomDto> Telecom { get; set; } = new();
+
+        [JsonPropertyName("address")]
+        public List<PractitionerAddressDto> Address { get; set; } = new();
+
+        [JsonPropertyName("gender")]
+        public string? Gender { get; set; }
     }
 }

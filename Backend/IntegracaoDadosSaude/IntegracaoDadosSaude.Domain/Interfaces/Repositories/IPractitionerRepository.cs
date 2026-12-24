@@ -1,12 +1,23 @@
-﻿using IntegracaoDadosSaude.Domain.Entities;
+﻿
+using IntegracaoDadosSaude.Domain.Entities;
 
 namespace IntegracaoDadosSaude.Domain.Interfaces.Repositories
 {
-    public interface IPractitionerRepository : IGenericRepository<Practitioner>
+    public interface IPractitionerRepository
+        : IGenericRepository<Practitioner>
     {
-        //Task<Practitioner?> GetByRegistrationAsync(
-        //    string councilType,
-        //    string registrationNumber,
-        //    string registrationState);
+        Task<List<Practitioner>> GetAllWithDetailsAsync();
+
+        Task<Practitioner?> GetByIdWithDetailsAsync(Guid id);
+
+        Task<Practitioner?> GetByIdentifierAsync(
+            string system, string value);
+
+        void ReplaceDetails(
+            Practitioner practitioner,
+            List<PractitionerName> names,
+            List<PractitionerIdentifier> identifiers,
+            List<PractitionerTelecom> telecom,
+            List<PractitionerAddress> addresses);
     }
 }

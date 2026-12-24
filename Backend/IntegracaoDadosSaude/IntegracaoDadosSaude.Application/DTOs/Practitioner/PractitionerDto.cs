@@ -1,24 +1,11 @@
-﻿namespace IntegracaoDadosSaude.Application.DTOs.Practitioner
+﻿
+using System.Text.Json.Serialization;
+
+namespace IntegracaoDadosSaude.Application.DTOs.Practitioner
 {
-    public class PractitionerDto
+    public class PractitionerDto : CreatePractitionerDto
     {
-        public Guid Id { get; set; }
-
-        public string Name { get; set; } = string.Empty;
-
-        /// <summary>
-        /// É o tipo de conselho profissional no qual o profissional de saúde está registrado.
-        /// </summary>
-        public string CouncilType { get; set; } = string.Empty;
-
-        public string RegistrationNumber { get; set; } = string.Empty;
-
-        public string RegistrationState { get; set; } = string.Empty;
-
-        public Guid OrganizationId { get; set; }
-
-        public bool IsActive { get; set; }
-
-        public DateTime CreatedAt { get; set; }
+        [JsonPropertyName("id")]
+        public string Id { get; set; } = string.Empty;
     }
 }
