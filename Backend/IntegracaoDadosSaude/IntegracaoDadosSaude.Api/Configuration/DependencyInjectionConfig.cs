@@ -30,6 +30,7 @@ namespace IntegracaoDadosSaude.Api.Configuration
             services.AddScoped<IPatientRepository, PatientRepository>();
             services.AddScoped<IPractitionerRepository, PractitionerRepository>();
             services.AddScoped<IEncounterRepository, EncounterRepository>();
+            services.AddScoped<IObservationRepository, ObservationRepository>();
             services.AddScoped<IAccessLogRepository, AccessLogRepository>();
 
             // Repositórios clínicos

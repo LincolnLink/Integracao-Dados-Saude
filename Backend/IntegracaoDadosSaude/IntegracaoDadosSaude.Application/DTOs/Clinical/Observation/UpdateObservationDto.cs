@@ -1,11 +1,11 @@
-﻿namespace IntegracaoDadosSaude.Application.DTOs.Clinical.Observation
+﻿
+using System.Text.Json.Serialization;
+
+namespace IntegracaoDadosSaude.Application.DTOs.Clinical.Observation
 {
-    public class UpdateObservationDto
+    public class UpdateObservationDto : CreateObservationDto
     {
-        public string Name { get; set; } = string.Empty;
-
-        public string? Description { get; set; }
-
-        public bool IsActive { get; set; }
+        [JsonPropertyName("id")]
+        public string? Id { get; set; }
     }
 }

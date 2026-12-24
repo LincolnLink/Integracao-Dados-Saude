@@ -1,15 +1,47 @@
-﻿namespace IntegracaoDadosSaude.Application.DTOs.Clinical.Observation
+﻿
+using System.Text.Json.Serialization;
+
+namespace IntegracaoDadosSaude.Application.DTOs.Clinical.Observation
 {
     public class CreateObservationDto
     {
-        public Guid PatientId { get; set; }
+        [JsonPropertyName("resourceType")]
+        public string ResourceType { get; set; } = "Observation";
 
-        public Guid ProfessionalId { get; set; }
+        [JsonPropertyName("status")]
+        public string Status { get; set; } = string.Empty;
 
-        public Guid OrganizationId { get; set; }
+        [JsonPropertyName("category")]
+        public List<ObservationCodeableConceptDto> Category
+        { get; set; } = new();
 
-        public string Name { get; set; } = string.Empty;
+        [JsonPropertyName("code")]
+        public ObservationCodeableConceptDto Code { get; set; } = new();
 
-        public string? Description { get; set; }
+        [JsonPropertyName("subject")]
+        public ObservationReferenceDto Subject { get; set; } = new();
+
+        [JsonPropertyName("encounter")]
+        public ObservationReferenceDto? Encounter { get; set; }
+
+        [JsonPropertyName("valueQuantity")]
+        public ObservationQuantityDto? ValueQuantity { get; set; }
+
+        [JsonPropertyName("valueCodeableConcept")]
+        public ObservationCodeableConceptDto? ValueCodeableConcept
+        { get; set; }
+
+        [JsonPropertyName("valueString")]
+        public string? ValueString { get; set; }
+
+        [JsonPropertyName("effectiveDateTime")]
+        public DateTimeOffset? EffectiveDateTime { get; set; }
+
+        [JsonPropertyName("issued")]
+        public DateTimeOffset? Issued { get; set; }
+
+        [JsonPropertyName("component")]
+        public List<ObservationComponentDto> Component
+        { get; set; } = new();
     }
 }
