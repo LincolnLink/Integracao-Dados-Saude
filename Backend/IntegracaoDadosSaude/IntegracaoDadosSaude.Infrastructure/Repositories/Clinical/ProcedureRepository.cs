@@ -5,14 +5,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace IntegracaoDadosSaude.Infrastructure.Repositories.Clinical
 {
-    public class ProcedureRepository : GenericRepository<Procedure>,
-        IProcedureRepository
+    public class ProcedureRepository : GenericRepository<Procedure>, IProcedureRepository
     {
-        private readonly AppDbContext _context;
-
         public ProcedureRepository(AppDbContext context) : base(context)
         {
-            _context = context;
         }
 
         public async Task<IEnumerable<Procedure>> GetAllWithDetailsAsync()

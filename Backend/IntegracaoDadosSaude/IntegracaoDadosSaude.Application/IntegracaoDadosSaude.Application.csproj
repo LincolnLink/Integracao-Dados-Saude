@@ -15,4 +15,8 @@
     <ProjectReference Include="..\IntegracaoDadosSaude.Domain\IntegracaoDadosSaude.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="DTOs\Clinical\Medication\" />
+  </ItemGroup>
+
 </Project>

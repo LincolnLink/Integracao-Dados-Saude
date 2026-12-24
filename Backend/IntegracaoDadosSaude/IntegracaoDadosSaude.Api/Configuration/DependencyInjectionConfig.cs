@@ -39,6 +39,8 @@ namespace IntegracaoDadosSaude.Api.Configuration
             services.AddScoped<IConditionRepository, ConditionRepository>();
             services.AddScoped<IImmunizationRepository, ImmunizationRepository>();
             services.AddScoped<IProcedureRepository, ProcedureRepository>();
+            services.AddScoped<IMedicationRequestRepository, MedicationRequestRepository>();
+            services.AddScoped<IMedicationAdministrationRepository, MedicationAdministrationRepository>();
 
             // FluentValidation - Organization
             services.AddScoped<IValidator<CreateOrganizationDto>, CreateOrganizationDtoValidator>();
