@@ -48,6 +48,14 @@ namespace IntegracaoDadosSaude.Infrastructure.Mappings
                 .IsRequired();
 
             builder.HasIndex(x => x.FileHash);
+
+            builder.Property(x => x.ExecutionId)
+                .IsRequired();
+
+            builder.Property(x => x.DurationMs)
+                .HasColumnType("bigint");
+
+            builder.HasIndex(x => x.ExecutionId);
         }
     }
 }

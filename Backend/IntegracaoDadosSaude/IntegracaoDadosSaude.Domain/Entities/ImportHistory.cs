@@ -24,5 +24,9 @@ namespace IntegracaoDadosSaude.Domain.Entities
         public string? ErrorMessage { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        public Guid ExecutionId { get; set; }
+
+        public long? DurationMs { get; set; }
     }
 }

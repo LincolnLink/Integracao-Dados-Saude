@@ -850,9 +850,15 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2(3)");
 
+                    b.Property<long?>("DurationMs")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("ErrorMessage")
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
+
+                    b.Property<Guid>("ExecutionId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("FileHash")
                         .HasColumnType("char(64)");
@@ -880,6 +886,8 @@ namespace IntegracaoDadosSaude.Infrastructure.Migrations
                         .HasColumnType("varchar(16)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ExecutionId");
 
                     b.HasIndex("FileHash");
 

@@ -30,6 +30,7 @@ namespace IntegracaoDadosSaude.Api.Configuration
             services.AddScoped<IOrganizationRepository, OrganizationRepository>();
             services.AddScoped<IPatientRepository, PatientRepository>();
             services.AddScoped<IPractitionerRepository, PractitionerRepository>();
+            services.AddScoped<IImportHistoryRepository, ImportHistoryRepository>();
             services.AddScoped<IAccessLogRepository, AccessLogRepository>();
 
             // Repositórios clínicos
@@ -50,6 +51,7 @@ namespace IntegracaoDadosSaude.Api.Configuration
             services.AddScoped<IOrganizationService, OrganizationService>();
             services.AddScoped<IPatientService, PatientService>();
             services.AddScoped<IPractitionerService, PractitionerService>();
+            services.AddScoped<IImportHistoryService, ImportHistoryService>();
 
             // Services - Clinical
             services.AddScoped<IEncounterService, EncounterService>();
