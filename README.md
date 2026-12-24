@@ -53,3 +53,41 @@ dotnet ef database update --project IntegracaoDadosSaude.Infrastructure --startu
 dotnet add IntegracaoDadosSaude.Application package Microsoft.Extensions.Logging.Abstractions --version 10.0.13
 
 
+11. 
+
+recriando tabela
+
+1. Verificar qual banco será apagado
+Drop-Database -Context AppDbContext -Project IntegracaoDadosSaude.Infrastructure -StartupProject IntegracaoDadosSaude.Api -WhatIf
+
+
+Confira se o destino é realmente IntegracaoDadosSaudeDb. Se tiver dados importantes, faça backup antes de continuar.
+
+
+2. Apagar o banco antigo
+Drop-Database -Context AppDbContext -Project IntegracaoDadosSaude.Infrastructure -StartupProject IntegracaoDadosSaude.Api
+
+
+Confirme a exclusão quando solicitado.
+
+3. Remover a migration antiga
+Remove-Migration -Context AppDbContext -Project IntegracaoDadosSaude.Infrastructure -StartupProject IntegracaoDadosSaude.Api
+
+
+Isso deverá remover InitialCreate e o snapshot antigo.
+
+4. Gerar uma migration nova
+Add-Migration InitialFHIRR4 -Context AppDbContext -Project IntegracaoDadosSaude.Infrastructure -StartupProject IntegracaoDadosSaude.Api
+
+
+Aqui faremos uma pausa para conferir a migration gerada, verificando tabelas, relacionamentos e possíveis erros do modelo EF Core.
+
+5. Criar o banco novo
+Depois que a migration estiver correta:
+Update-Database -Context AppDbContext -Project IntegracaoDadosSaude.Infrastructure -StartupProject IntegracaoDadosSaude.Api
+
+
+Esse comando recria o banco e suas tabelas com a modelagem atual.
+
+
+
