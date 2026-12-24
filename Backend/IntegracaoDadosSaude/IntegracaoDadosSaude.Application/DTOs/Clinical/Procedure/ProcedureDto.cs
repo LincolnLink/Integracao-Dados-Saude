@@ -1,23 +1,11 @@
-﻿namespace IntegracaoDadosSaude.Application.DTOs.Clinical.Procedure
+﻿using System.Text.Json.Serialization;
+
+namespace IntegracaoDadosSaude.Application.DTOs.Clinical.Procedure
 {
-    public class ProcedureDto
+    public class ProcedureDto : CreateProcedureDto
     {
-        public Guid Id { get; set; }
-
-        public Guid PatientId { get; set; }
-
-        public Guid ProfessionalId { get; set; }
-
-        public Guid OrganizationId { get; set; }
-
-        public string Name { get; set; } = string.Empty;
-
-        public string? Description { get; set; }
-
-        public DateTime PerformedAt { get; set; }
-
-        public DateTime RecordedAt { get; set; }
-
-        public bool IsActive { get; set; }
+        [JsonPropertyName("id")]
+        [JsonPropertyOrder(-1)]
+        public required string Id { get; set; }
     }
 }

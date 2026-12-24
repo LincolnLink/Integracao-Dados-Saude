@@ -4,9 +4,15 @@ namespace IntegracaoDadosSaude.Application.Interfaces.Clinical
 {
     public interface IProcedureService
     {
-        Task<IEnumerable<ProcedureDto>> GetByPatientIdAsync(Guid patientId);
+        Task<IEnumerable<ProcedureDto>> GetAllAsync();
 
         Task<ProcedureDto?> GetByIdAsync(Guid id);
+
+        Task<IEnumerable<ProcedureDto>> GetByPatientIdAsync(
+            Guid patientId);
+
+        Task<IEnumerable<ProcedureDto>> GetByEncounterIdAsync(
+            Guid encounterId);
 
         Task<ProcedureDto> CreateAsync(CreateProcedureDto dto);
 

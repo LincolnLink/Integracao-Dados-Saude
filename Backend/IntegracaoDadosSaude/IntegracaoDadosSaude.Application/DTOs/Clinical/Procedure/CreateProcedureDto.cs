@@ -1,17 +1,32 @@
-﻿namespace IntegracaoDadosSaude.Application.DTOs.Clinical.Procedure
+﻿using System.Text.Json.Serialization;
+
+namespace IntegracaoDadosSaude.Application.DTOs.Clinical.Procedure
 {
     public class CreateProcedureDto
     {
-        public Guid PatientId { get; set; }
+        [JsonPropertyName("resourceType")]
+        public required string ResourceType { get; set; }
 
-        public Guid ProfessionalId { get; set; }
+        [JsonPropertyName("status")]
+        public required string Status { get; set; }
 
-        public Guid OrganizationId { get; set; }
+        [JsonPropertyName("code")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public ProcedureCodeableConceptDto? Code { get; set; }
 
-        public string Name { get; set; } = string.Empty;
+        [JsonPropertyName("subject")]
+        public required ProcedureReferenceDto Subject { get; set; }
 
-        public string? Description { get; set; }
+        [JsonPropertyName("encounter")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public ProcedureReferenceDto? Encounter { get; set; }
 
-        public DateTime PerformedAt { get; set; }
+        [JsonPropertyName("performedPeriod")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public ProcedurePeriodDto? PerformedPeriod { get; set; }
+
+        [JsonPropertyName("reasonReference")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<ProcedureReferenceDto>? ReasonReference { get; set; }
     }
 }

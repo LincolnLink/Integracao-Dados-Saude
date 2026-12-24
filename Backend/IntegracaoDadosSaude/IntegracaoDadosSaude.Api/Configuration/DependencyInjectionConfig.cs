@@ -55,6 +55,7 @@ namespace IntegracaoDadosSaude.Api.Configuration
             services.AddScoped<IAllergyService, AllergyService>();
             services.AddScoped<IConditionService, ConditionService>();
             services.AddScoped<IImmunizationService, ImmunizationService>();
+            services.AddScoped<IProcedureService, ProcedureService>();
 
 
             return services;
