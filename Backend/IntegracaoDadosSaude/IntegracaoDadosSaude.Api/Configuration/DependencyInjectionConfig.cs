@@ -1,14 +1,18 @@
 ﻿using FluentValidation;
 using IntegracaoDadosSaude.Application.DTOs.Organization;
 using IntegracaoDadosSaude.Application.Interfaces;
+using IntegracaoDadosSaude.Application.Interfaces.Auditing;
 using IntegracaoDadosSaude.Application.Interfaces.Clinical;
 using IntegracaoDadosSaude.Application.Services;
+using IntegracaoDadosSaude.Application.Services.Auditing;
 using IntegracaoDadosSaude.Application.Services.Clinical;
 using IntegracaoDadosSaude.Application.Validators.Organization;
 using IntegracaoDadosSaude.Domain.Interfaces;
 using IntegracaoDadosSaude.Domain.Interfaces.Repositories;
+using IntegracaoDadosSaude.Domain.Interfaces.Repositories.Auditing;
 using IntegracaoDadosSaude.Domain.Interfaces.Repositories.Clinical;
 using IntegracaoDadosSaude.Infrastructure.Repositories;
+using IntegracaoDadosSaude.Infrastructure.Repositories.Auditing;
 using IntegracaoDadosSaude.Infrastructure.Repositories.Clinical;
 using IntegracaoDadosSaude.Infrastructure.UnitOfWork;
 
@@ -25,14 +29,16 @@ namespace IntegracaoDadosSaude.Api.Configuration
             // Unit of Work
             services.AddScoped<IUnitOfWork, UnitOfWork>();
 
-            // Repositórios principais
+            // Repositórios - Auditoria           
+            services.AddScoped<IAccessLogRepository, AccessLogRepository>();
+            services.AddScoped<IAuditEventRepository, AuditEventRepository>();
+            services.AddScoped<IImportHistoryRepository, ImportHistoryRepository>();
 
+            // Repositórios principais
             services.AddScoped<IOrganizationRepository, OrganizationRepository>();
             services.AddScoped<IPatientRepository, PatientRepository>();
             services.AddScoped<IPractitionerRepository, PractitionerRepository>();
-            services.AddScoped<IImportHistoryRepository, ImportHistoryRepository>();
-            services.AddScoped<IAccessLogRepository, AccessLogRepository>();
-
+            
             // Repositórios clínicos
             services.AddScoped<IAllergyIntoleranceRepository, AllergyIntoleranceRepository>();
             services.AddScoped<IEncounterRepository, EncounterRepository>();
@@ -47,12 +53,16 @@ namespace IntegracaoDadosSaude.Api.Configuration
             services.AddScoped<IValidator<CreateOrganizationDto>, CreateOrganizationDtoValidator>();
             services.AddScoped<IValidator<UpdateOrganizationDto>, UpdateOrganizationDtoValidator>();
 
+
+            // Services - Auditoria
+            services.AddScoped<IAccessLogService, AccessLogService>();
+            services.AddScoped<IAuditEventService, AuditEventService>();
+            services.AddScoped<IImportHistoryService, ImportHistoryService>();
+
             // Services - Organization
             services.AddScoped<IOrganizationService, OrganizationService>();
             services.AddScoped<IPatientService, PatientService>();
             services.AddScoped<IPractitionerService, PractitionerService>();
-            services.AddScoped<IImportHistoryService, ImportHistoryService>();
-            services.AddScoped<IAccessLogService, AccessLogService>();
 
             // Services - Clinical
             services.AddScoped<IEncounterService, EncounterService>();
