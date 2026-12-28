@@ -15,6 +15,7 @@ using IntegracaoDadosSaude.Infrastructure.Repositories;
 using IntegracaoDadosSaude.Infrastructure.Repositories.Auditing;
 using IntegracaoDadosSaude.Infrastructure.Repositories.Clinical;
 using IntegracaoDadosSaude.Infrastructure.UnitOfWork;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace IntegracaoDadosSaude.Api.Configuration
 {

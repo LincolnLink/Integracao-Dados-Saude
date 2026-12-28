@@ -2,5 +2,6 @@
   <Project Path="IntegracaoDadosSaude.Api/IntegracaoDadosSaude.Api.csproj" />
   <Project Path="IntegracaoDadosSaude.Application/IntegracaoDadosSaude.Application.csproj" />
   <Project Path="IntegracaoDadosSaude.Domain/IntegracaoDadosSaude.Domain.csproj" />
+  <Project Path="IntegracaoDadosSaude.Importer/IntegracaoDadosSaude.Importer.csproj" Id="46f9d932-d296-4d8c-b40b-509ad3b5ddf6" />
   <Project Path="IntegracaoDadosSaude.Infrastructure/IntegracaoDadosSaude.Infrastructure.csproj" />
 </Solution>
