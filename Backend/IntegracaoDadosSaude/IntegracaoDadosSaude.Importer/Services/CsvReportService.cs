@@ -53,7 +53,7 @@ public sealed class CsvReportService(IOptions<ImportSettings> settings)
             }
         }
 
-        // Deixar as contagens vazias quando a validação não foi concluída.
+        // Deixar as contagens vazias quando a validação não foi concluída!
         Row(summary, file, status, prepared?.OriginalCount, prepared?.RetainedCount,
             prepared?.ExcludedCount, result?.Errors, result?.Warnings, result?.Information, elapsed,
             readMs, prepareMs, validationMs, sessionState);
