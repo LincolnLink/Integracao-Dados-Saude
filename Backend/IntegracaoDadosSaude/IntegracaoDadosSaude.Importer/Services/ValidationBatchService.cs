@@ -1,7 +1,13 @@
 ﻿using System.Diagnostics;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using IntegracaoDadosSaude.Application.DTOs.FhirValidation;
+using IntegracaoDadosSaude.Application.DTOs.ImportHistory;
+using IntegracaoDadosSaude.Application.Interfaces;
+using IntegracaoDadosSaude.Domain.Enums;
 using IntegracaoDadosSaude.Importer.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
 namespace IntegracaoDadosSaude.Importer.Services;
@@ -11,7 +17,8 @@ public sealed class ValidationBatchService(
     FileReaderService reader,
     FhirPreparationService preparer,
     FhirSessionManager validator,
-    CsvReportService reports)
+    CsvReportService reports,
+    IServiceScopeFactory scopes)
 {
     public async Task<int> RunAsync(CancellationToken token)
     {
@@ -23,85 +30,186 @@ public sealed class ValidationBatchService(
             return 2;
         }
 
+        Guid executionId = Guid.NewGuid();
+        Console.WriteLine($"ExecutionId: {executionId}");
         Console.WriteLine($"Arquivos selecionados: {files.Count}");
         Console.WriteLine($"Relatórios: {reports.Start()}");
         var batchTime = Stopwatch.StartNew();
-        int ok = 0, withErrors = 0, notValidated = 0;
+        int ok = 0, withErrors = 0, notValidated = 0, skipped = 0;
         int errors = 0, warnings = 0, information = 0;
 
         foreach (string path in files)
         {
             token.ThrowIfCancellationRequested();
             string file = Path.GetFileName(path);
-            Console.WriteLine($"Validando {file}...");
+            Console.WriteLine($"Processando {file}...");
             var timer = Stopwatch.StartNew();
-            FhirPreparationResult? prepared = null;
-            FhirValidationResultDto? result = null;
-            string? failure = null;
-            string status;
-            long? readMs = null, prepareMs = null, validationMs = null;
-            string sessionState = "Sem envio";
 
+            // Um DbContext por arquivo. A sessão Java e os CSVs continuam no escopo do lote.
+            await using var scope = scopes.CreateAsyncScope();
+            var history = scope.ServiceProvider.GetRequiredService<IImportHistoryService>();
+            var start = new StartImportHistoryDto { ExecutionId = executionId, FileName = file };
+            string? json = null;
+            string? failure = null;
+            var readTimer = Stopwatch.StartNew();
             try
             {
-                var phase = Stopwatch.StartNew();
-                string json = await reader.ReadFileAsync(path, token);
-                readMs = phase.ElapsedMilliseconds;
-                phase.Restart();
-                prepared = preparer.Prepare(json);
-                prepareMs = phase.ElapsedMilliseconds;
-                phase.Restart();
-                try
-                {
-                    result = await validator.ValidateAsync(file, prepared.PreparedJson, token);
-                }
-                finally
-                {
-                    validationMs = phase.ElapsedMilliseconds;
-                    sessionState = validator.LastState;
-                }
-                status = result.HasErrors ? "COM_ERROS" : "SEM_ERROS_DETECTADOS";
-                if (result.HasErrors) withErrors++;
-                else ok++;
-                errors += result.Errors;
-                warnings += result.Warnings;
-                information += result.Information;
+                // Calcular sobre os mesmos bytes usados na validação, antes de qualquer ajuste.
+                byte[] bytes = await File.ReadAllBytesAsync(path, token);
+                start.FileHash = Convert.ToHexStringLower(SHA256.HashData(bytes));
+                using var stream = new MemoryStream(bytes, writable: false);
+                using var text = new StreamReader(stream, new UTF8Encoding(false, true),
+                    detectEncodingFromByteOrderMarks: true);
+                json = await text.ReadToEndAsync(token);
+                start.SourceBundleId = ReadBundleId(json);
             }
-            catch (Exception ex) when (!token.IsCancellationRequested &&
-                ex is JsonException or InvalidDataException or IOException or UnauthorizedAccessException
-                    or HttpRequestException or OperationCanceledException)
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or DecoderFallbackException)
             {
-                notValidated++;
+                failure = $"Não foi possível ler o arquivo ({ex.GetType().Name}).";
+            }
+            readTimer.Stop();
+            long readMs = readTimer.ElapsedMilliseconds;
+            token.ThrowIfCancellationRequested();
+
+            Guid historyId;
+            try
+            {
+                // Somente uma importação clínica concluída pode impedir o processamento.
+                if (start.FileHash is string hash && await history.HasCompletedImportAsync(hash))
+                {
+                    await history.RegisterSkippedAsync(start, timer.ElapsedMilliseconds);
+                    skipped++;
+                    reports.Write(file, "SKIPPED", timer.ElapsedMilliseconds, null, null, null,
+                        readMs, null, null, "Sem envio");
+                    Console.WriteLine("  [Skipped] Mesmo conteúdo já importado com sucesso.");
+                    continue;
+                }
+                historyId = await history.StartAsync(start);
+            }
+            catch (Exception ex) when (!token.IsCancellationRequested && ex is not IOException)
+            {
+                Console.WriteLine($"[ERRO] Falha ao iniciar o histórico de {file} ({ex.GetType().Name}).");
+                return 2;
+            }
+
+            FhirPreparationResult? prepared = null;
+            FhirValidationResultDto? result = null;
+            string status = "FALHA_LEITURA";
+            long? prepareMs = null, validationMs = null;
+            string sessionState = "Sem envio";
+            bool cancelled = false;
+            try
+            {
+                if (json != null && failure == null)
+                {
+                    token.ThrowIfCancellationRequested();
+                    var phase = Stopwatch.StartNew();
+                    prepared = preparer.Prepare(json);
+                    prepareMs = phase.ElapsedMilliseconds;
+                    phase.Restart();
+                    try
+                    {
+                        result = await validator.ValidateAsync(file, prepared.PreparedJson, token);
+                    }
+                    finally
+                    {
+                        validationMs = phase.ElapsedMilliseconds;
+                        sessionState = validator.LastState;
+                    }
+                    status = result.HasErrors ? "COM_ERROS" : "SEM_ERROS_DETECTADOS";
+                    if (result.HasErrors)
+                        failure = $"Validação FHIR com {result.Errors} erro(s). Consulte Ocorrencias.csv.";
+                }
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested)
+            {
+                cancelled = true;
+                status = "CANCELADO";
+                failure = "Validação cancelada pelo operador.";
+            }
+            catch (Exception ex)
+            {
                 status = prepared == null ? "FALHA_PREPARACAO" : "INCONCLUSIVO";
                 failure = ex switch
                 {
                     JsonException j when prepared == null => $"JSON inválido na linha {(j.LineNumber ?? 0) + 1}.",
                     JsonException => "O validador devolveu um JSON inválido.",
-                    InvalidDataException => ex.Message,
+                    InvalidDataException => "Estrutura de dados inválida no preparo ou na validação.",
                     OperationCanceledException => "Tempo limite de validação excedido.",
                     HttpRequestException h when h.StatusCode.HasValue => $"HTTP {(int)h.StatusCode.Value}.",
                     HttpRequestException => "Falha de comunicação com o validador local.",
-                    _ => $"Erro de leitura ou comunicação ({ex.GetType().Name})."
+                    _ => $"Falha durante a validação ({ex.GetType().Name})."
                 };
             }
 
             timer.Stop();
-            // Falhas ao gravar relatórios interrompem o lote para preservar a rastreabilidade.
+            bool approved = result is { HasErrors: false } && failure == null;
+            var finish = new FinishImportHistoryDto
+            {
+                Status = approved ? ImportStatus.Validated : ImportStatus.Failed,
+                DurationMs = timer.ElapsedMilliseconds,
+                ErrorMessage = approved ? null : failure ?? "Validação inconclusiva."
+                // Os contadores de recursos importados permanecem em zero nesta etapa.
+            };
+            try
+            {
+                await history.FinishAsync(historyId, finish);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[ERRO] Falha ao finalizar ImportHistory {historyId} ({ex.GetType().Name}).");
+                Console.WriteLine("Verifique o registro no SQL antes de repetir o lote.");
+                reports.Write(file, "FALHA_HISTORICO", timer.ElapsedMilliseconds, prepared, result,
+                    $"Falha ao finalizar o histórico {historyId}.", readMs, prepareMs, validationMs, sessionState);
+                return 2;
+            }
+
             reports.Write(file, status, timer.ElapsedMilliseconds, prepared, result, failure,
                 readMs, prepareMs, validationMs, sessionState);
-            Console.WriteLine(result == null
-                ? $"  [{status}] {failure}"
-                : $"  [{status}] {prepared!.RetainedCount}/{prepared.OriginalCount} entradas | " +
-                  $"Erros: {result.Errors} | Avisos: {result.Warnings} | Informações: {result.Information} " +
-                  $"({timer.ElapsedMilliseconds} ms)");
-            if (result != null)
-                Console.WriteLine($"  {sessionState} | Leitura: {readMs} ms | Preparo: {prepareMs} ms | Validação HTTP: {validationMs} ms");
+            Console.WriteLine($"  [ImportHistory] {finish.Status} | {historyId} | {timer.ElapsedMilliseconds} ms");
+            if (failure != null) Console.WriteLine($"  [{status}] {failure}");
+            if (cancelled) return 2;
+            if (result == null)
+            {
+                notValidated++;
+                continue;
+            }
+
+            if (approved) ok++;
+            else withErrors++;
+            errors += result.Errors;
+            warnings += result.Warnings;
+            information += result.Information;
+            Console.WriteLine($"  [{status}] {prepared!.RetainedCount}/{prepared.OriginalCount} entradas | " +
+                $"Erros: {result.Errors} | Avisos: {result.Warnings} | Informações: {result.Information}");
+            Console.WriteLine($"  {sessionState} | Leitura: {readMs} ms | Preparo: {prepareMs} ms | Validação HTTP: {validationMs} ms");
         }
 
         Console.WriteLine($"Tempo do lote com relatórios: {batchTime.Elapsed.TotalSeconds:F2} s");
         Console.WriteLine($"Sem erros detectados: {ok}/{files.Count} | Com erros: {withErrors} | " +
-            $"Sem validação concluída: {notValidated}");
+            $"Sem validação concluída: {notValidated} | Já importados: {skipped}");
         Console.WriteLine($"Totais | Erros: {errors} | Avisos: {warnings} | Informações: {information}");
         return notValidated > 0 ? 2 : withErrors > 0 ? 1 : 0;
+    }
+
+    private static string? ReadBundleId(string json)
+    {
+        // O Synthea pode omitir Bundle.id. Nunca substituí-lo pelo ID do paciente.
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            var root = doc.RootElement;
+            if (root.ValueKind == JsonValueKind.Object &&
+                root.TryGetProperty("resourceType", out var type) &&
+                type.ValueKind == JsonValueKind.String && type.GetString() == "Bundle" &&
+                root.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.String &&
+                id.GetString() is { Length: > 0 and <= 64 } value)
+                return value;
+        }
+        catch (JsonException)
+        {
+            // O preparo fará a validação e o erro será registrado com o hash original.
+        }
+        return null;
     }
 }

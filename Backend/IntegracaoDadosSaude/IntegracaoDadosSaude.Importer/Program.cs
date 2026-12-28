@@ -18,7 +18,7 @@ namespace IntegracaoDadosSaude.Importer
         {
             bool warmUp = args.Contains("--aquecer", StringComparer.OrdinalIgnoreCase);
             Console.WriteLine(warmUp ? "=== IMPORTADOR FHIR R4 | AQUECIMENTO ==="
-                : "=== IMPORTADOR FHIR R4 | VALIDAÇÃO DO RECORTE ===");
+                : "=== IMPORTADOR FHIR R4 | VALIDAÇÃO E HISTÓRICO ===");
 
             try
             {
@@ -58,7 +58,7 @@ namespace IntegracaoDadosSaude.Importer
                     await using var scope = host.Services.CreateAsyncScope();
                     var services = scope.ServiceProvider;
 
-                    bool databaseOk = warmUp || await CheckDatabaseAsync(services);
+                    if (!warmUp && !await CheckDatabaseAsync(services)) return 2;
                     var token = services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping;
                     var validator = services.GetRequiredService<IFhirValidationService>();
                     try
@@ -86,8 +86,8 @@ namespace IntegracaoDadosSaude.Importer
 
                     var batch = services.GetRequiredService<ValidationBatchService>();
                     int result = await batch.RunAsync(token);
-                    Console.WriteLine("=== FIM DA VALIDAÇÃO | NENHUM DADO IMPORTADO ===");
-                    return databaseOk ? result : 2;
+                    Console.WriteLine("=== FIM DA VALIDAÇÃO | SOMENTE HISTÓRICO, SEM GRAVAÇÃO CLÍNICA ===");
+                    return result;
                 }
                 finally
                 {
@@ -117,7 +117,7 @@ namespace IntegracaoDadosSaude.Importer
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"[ERRO] Inicialização do importador: {ex.GetType().Name}.");
+                Console.WriteLine($"[ERRO] Execução do importador: {ex.GetType().Name}.");
                 Console.WriteLine("Confira o appsettings.json e os registros de serviços.");
             }
 
@@ -145,6 +145,7 @@ namespace IntegracaoDadosSaude.Importer
             {
                 var context = services.GetRequiredService<AppDbContext>();
                 bool connected = await context.Database.CanConnectAsync();
+                if (connected) Console.WriteLine($"[SQL] Banco: {context.Database.GetDbConnection().Database}");
                 Console.WriteLine(connected
                     ? "[OK] SQL Server conectado."
                     : "[ERRO] Confira o SQL Server e a DefaultConnection nos segredos.");

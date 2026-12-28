@@ -235,10 +235,19 @@ namespace IntegracaoDadosSaude.Application.Services
             if (dto.Status is not
                 (ImportStatus.Completed or
                  ImportStatus.Partial or
+                 ImportStatus.Validated or
                  ImportStatus.Failed))
             {
                 throw new ArgumentException(
                     "Status de finalização inválido.");
+            }
+
+            if (dto.Status == ImportStatus.Validated &&
+                (dto.InsertedCount != 0 || dto.IgnoredCount != 0 ||
+                 dto.RejectedCount != 0 || !string.IsNullOrWhiteSpace(dto.ErrorMessage)))
+            {
+                throw new ArgumentException(
+                    "Uma validação aprovada deve ter contadores de importação zerados e nenhuma falha.");
             }
 
             if (dto.InsertedCount < 0 ||
