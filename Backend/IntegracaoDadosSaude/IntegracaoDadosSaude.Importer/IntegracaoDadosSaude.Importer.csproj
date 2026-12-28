@@ -25,18 +25,14 @@
 	</None>
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Configuration\" />
     <Folder Include="Entrada\" />
-    <Folder Include="Services\" />
     <Folder Include="Relatorios\" />
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="..\IntegracaoDadosSaude.Api\Configuration\DatabaseConfig.cs"
-				 Link="Configuration\DatabaseConfig.cs" />
+    <Compile Include="..\IntegracaoDadosSaude.Api\Configuration\DatabaseConfig.cs" Link="Configuration\DatabaseConfig.cs" />
 
-    <Compile Include="..\IntegracaoDadosSaude.Api\Configuration\DependencyInjectionConfig.cs"
-				 Link="Configuration\DependencyInjectionConfig.cs" />
+    <Compile Include="..\IntegracaoDadosSaude.Api\Configuration\DependencyInjectionConfig.cs" Link="Configuration\DependencyInjectionConfig.cs" />
   </ItemGroup>
 
 </Project>
