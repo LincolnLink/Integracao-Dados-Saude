@@ -33,8 +33,18 @@ public sealed class ValidationBatchService(
         Guid executionId = Guid.NewGuid();
         Console.WriteLine($"ExecutionId: {executionId}");
         Console.WriteLine($"Arquivos selecionados: {files.Count}");
-        Console.WriteLine($"Relatórios: {reports.Start()}");
         var batchTime = Stopwatch.StartNew();
+        reports.Start();
+        Console.WriteLine("[CSV] Aguarde a conclusão do lote para abrir os relatórios.");
+        int exitCode = await ProcessFilesAsync(files, executionId, token);
+        string folder = reports.Publish();
+        Console.WriteLine($"Relatórios: {folder}");
+        Console.WriteLine($"Tempo do lote com relatórios: {batchTime.Elapsed.TotalSeconds:F2} s");
+        return exitCode;
+    }
+
+    private async Task<int> ProcessFilesAsync(IReadOnlyList<string> files, Guid executionId, CancellationToken token)
+    {
         int ok = 0, withErrors = 0, notValidated = 0, skipped = 0;
         int errors = 0, warnings = 0, information = 0;
 
@@ -79,16 +89,19 @@ public sealed class ValidationBatchService(
                 {
                     await history.RegisterSkippedAsync(start, timer.ElapsedMilliseconds);
                     skipped++;
+                    Console.WriteLine("  [Skipped] Mesmo conteúdo já importado com sucesso.");
                     reports.Write(file, "SKIPPED", timer.ElapsedMilliseconds, null, null, null,
                         readMs, null, null, "Sem envio");
-                    Console.WriteLine("  [Skipped] Mesmo conteúdo já importado com sucesso.");
                     continue;
                 }
                 historyId = await history.StartAsync(start);
             }
-            catch (Exception ex) when (!token.IsCancellationRequested && ex is not IOException)
+            catch (Exception ex) when (!token.IsCancellationRequested && ex is not IOException and not UnauthorizedAccessException)
             {
-                Console.WriteLine($"[ERRO] Falha ao iniciar o histórico de {file} ({ex.GetType().Name}).");
+                string message = $"Falha ao iniciar o histórico de {file} ({ex.GetType().Name}).";
+                Console.WriteLine($"[ERRO] {message}");
+                reports.Write(file, "FALHA_HISTORICO", timer.ElapsedMilliseconds, null, null, message,
+                    readMs, null, null, "Sem envio");
                 return 2;
             }
 
@@ -197,11 +210,11 @@ public sealed class ValidationBatchService(
                 }
             }
 
-            reports.Write(file, status, timer.ElapsedMilliseconds, prepared, result, failure,
-                readMs, prepareMs, validationMs, sessionState, inserted, ignored, rejected, counts);
             Console.WriteLine($"  [ImportHistory] {(approved ? "Completed" : "Failed")} | {historyId} | {timer.ElapsedMilliseconds} ms");
             Console.WriteLine($"  Inseridos: {inserted} | Reutilizados: {ignored} | Rejeitados: {rejected}");
             if (failure != null) Console.WriteLine($"  [{status}] {failure}");
+            reports.Write(file, status, timer.ElapsedMilliseconds, prepared, result, failure,
+                readMs, prepareMs, validationMs, sessionState, inserted, ignored, rejected, counts);
             if (cancelled) return 2;
             if (result == null)
             {
@@ -219,7 +232,6 @@ public sealed class ValidationBatchService(
             Console.WriteLine($"  {sessionState} | Leitura: {readMs} ms | Preparo: {prepareMs} ms | Validação HTTP: {validationMs} ms");
         }
 
-        Console.WriteLine($"Tempo do lote com relatórios: {batchTime.Elapsed.TotalSeconds:F2} s");
         Console.WriteLine($"Concluídos: {ok}/{files.Count} | Com erros: {withErrors} | " +
             $"Sem validação concluída: {notValidated} | Já importados: {skipped}");
         Console.WriteLine($"Validador FHIR | Erros: {errors} | Avisos: {warnings} | Informações: {information}");

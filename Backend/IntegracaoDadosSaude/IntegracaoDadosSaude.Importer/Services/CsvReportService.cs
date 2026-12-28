@@ -13,12 +13,17 @@ public sealed class CsvReportService(IOptions<ImportSettings> settings)
     private static readonly UTF8Encoding Utf8 = new(true);
     private static readonly Regex Entry = new(@"^Bundle\.entry\[([0-9]+)\]");
     private string _directory = "";
+    private readonly List<string> _pending = [];
+    private int _summaryRows;
+    private int _resourceRows;
 
-    public string Start()
+    public void Start()
     {
         _directory = Path.Combine(settings.Value.ReportDirectory,
             $"{DateTime.UtcNow:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}");
         Directory.CreateDirectory(_directory);
+        _pending.Clear();
+        _summaryRows = _resourceRows = 0;
         string avisos = GerarDetalhes ? "Avisos;" : "";
         Header("Resumo", $"Arquivo;Resultado;Originais;Mantidas;ForaEscopo;Erros;{avisos}Informacoes;DuracaoTotalMs;LeituraMs;PreparacaoMs;ValidacaoHttpMs;Sessao;Inseridos;Reutilizados;Rejeitados");
         Header("Recursos", "Arquivo;Tipo;Inseridos;Reutilizados;Resultado");
@@ -27,6 +32,18 @@ public sealed class CsvReportService(IOptions<ImportSettings> settings)
             Header("Ocorrencias", "Arquivo;Nivel;Local;IndiceOriginal;LinhaRecorte;ColunaRecorte;Mensagem");
             Header("Alteracoes", "Arquivo;IndiceOriginal;Tipo;Id;Operacao;Antes;Depois");
         }
+    }
+
+    // O Excel pode bloquear um CSV aberto. Só publicar após fechar todos os escritores.
+    internal string Publish()
+    {
+        if (_summaryRows == 0)
+            throw new InvalidOperationException("Lote sem linhas para publicar.");
+
+        foreach (var file in _pending)
+            File.Move(file, Path.ChangeExtension(file, null));
+
+        Console.WriteLine($"[CSV] Resumo.csv: {_summaryRows} linha(s) | Recursos.csv: {_resourceRows} linha(s) de dados.");
         return _directory;
     }
 
@@ -61,6 +78,8 @@ public sealed class CsvReportService(IOptions<ImportSettings> settings)
         }
 
         if (GerarDetalhes) WriteDetails(file, status, prepared, result, failure);
+        _summaryRows++;
+        _resourceRows += counts is { Count: > 0 } ? counts.Count : 1;
     }
 
     private void WriteDetails(string file, string status, FhirPreparationResult? prepared,
@@ -92,10 +111,14 @@ public sealed class CsvReportService(IOptions<ImportSettings> settings)
         }
     }
 
-    private string PathFor(string name) => Path.Combine(_directory, name + ".csv");
+    private string PathFor(string name) => Path.Combine(_directory, name + ".csv.part");
 
-    private void Header(string name, string header) =>
-        File.WriteAllText(PathFor(name), header + Environment.NewLine, Utf8);
+    private void Header(string name, string header)
+    {
+        string file = PathFor(name);
+        File.WriteAllText(file, header + Environment.NewLine, Utf8);
+        _pending.Add(file);
+    }
 
     private StreamWriter Append(string name) => new(PathFor(name), true, Utf8);
 

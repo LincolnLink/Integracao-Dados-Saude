@@ -1,0 +1,10 @@
+﻿Arquivo;Tipo;Inseridos;Reutilizados;Resultado
+"Erick204_Leannon79_da24e588-37fe-47aa-9780-4d154d84df5c.json";"Patient";"1";"0";"COMPLETED"
+"Erick204_Leannon79_da24e588-37fe-47aa-9780-4d154d84df5c.json";"Organization";"4";"0";"COMPLETED"
+"Erick204_Leannon79_da24e588-37fe-47aa-9780-4d154d84df5c.json";"Practitioner";"4";"0";"COMPLETED"
+"Erick204_Leannon79_da24e588-37fe-47aa-9780-4d154d84df5c.json";"Encounter";"14";"0";"COMPLETED"
+"Erick204_Leannon79_da24e588-37fe-47aa-9780-4d154d84df5c.json";"Condition";"11";"0";"COMPLETED"
+"Erick204_Leannon79_da24e588-37fe-47aa-9780-4d154d84df5c.json";"Immunization";"10";"0";"COMPLETED"
+"Erick204_Leannon79_da24e588-37fe-47aa-9780-4d154d84df5c.json";"Procedure";"10";"0";"COMPLETED"
+"Erick204_Leannon79_da24e588-37fe-47aa-9780-4d154d84df5c.json";"Observation";"194";"0";"COMPLETED"
+"Erick204_Leannon79_da24e588-37fe-47aa-9780-4d154d84df5c.json";"MedicationRequest";"4";"0";"COMPLETED"
