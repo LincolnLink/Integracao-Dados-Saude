@@ -17,10 +17,10 @@ public sealed class CsvReportService(IOptions<ImportSettings> settings)
         _directory = Path.Combine(settings.Value.ReportDirectory,
             $"{DateTime.UtcNow:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}");
         Directory.CreateDirectory(_directory);
-        Header("Resumo", "Arquivo;Resultado;Originais;Mantidas;ForaEscopo;Erros;Avisos;Informacoes;DuracaoTotalMs;LeituraMs;PreparacaoMs;ValidacaoHttpMs;Sessao;Inseridos;Reutilizados;Rejeitados");
+        Header("Resumo", "Arquivo;Resultado;Originais;Mantidas;ForaEscopo;Erros;Informacoes;DuracaoTotalMs;LeituraMs;PreparacaoMs;ValidacaoHttpMs;Sessao;Inseridos;Reutilizados;Rejeitados");
         Header("Recursos", "Arquivo;Tipo;Inseridos;Reutilizados");
-        Header("Ocorrencias", "Arquivo;Nivel;Local;IndiceOriginal;LinhaRecorte;ColunaRecorte;Mensagem");
-        Header("Alteracoes", "Arquivo;IndiceOriginal;Tipo;Id;Operacao;Antes;Depois");
+        //Header("Ocorrencias", "Arquivo;Nivel;Local;IndiceOriginal;LinhaRecorte;ColunaRecorte;Mensagem");
+        //Header("Alteracoes", "Arquivo;IndiceOriginal;Tipo;Id;Operacao;Antes;Depois");
         return _directory;
     }
 
@@ -29,35 +29,35 @@ public sealed class CsvReportService(IOptions<ImportSettings> settings)
         long? readMs, long? prepareMs, long? validationMs, string sessionState,
         int inserted = 0, int ignored = 0, int rejected = 0)
     {
-        using var changes = Append("Alteracoes");
-        using var issues = Append("Ocorrencias");
+        //using var changes = Append("Alteracoes");
+        //using var issues = Append("Ocorrencias");
         using var summary = Append("Resumo");
 
-        if (prepared != null)
-            foreach (var c in prepared.Changes)
-                Row(changes, file, c.OriginalIndex, c.ResourceType, c.ResourceId,
-                    c.Operation, c.Before, c.After);
+        //if (prepared != null)
+        //    foreach (var c in prepared.Changes)
+        //        Row(changes, file, c.OriginalIndex, c.ResourceType, c.ResourceId,
+        //            c.Operation, c.Before, c.After);
 
-        if (failure != null)
-            Row(issues, file, status, null, null, null, null, failure);
+        //if (failure != null)
+        //    Row(issues, file, status, null, null, null, null, failure);
 
-        if (result != null && prepared != null)
-        {
-            foreach (var issue in result.Issues)
-            {
-                var match = Entry.Match(issue.Location);
-                int? original = match.Success &&
-                    int.TryParse(match.Groups[1].Value, out int index) &&
-                    index < prepared.OriginalIndexes.Count ? prepared.OriginalIndexes[index] : null;
+        //if (result != null && prepared != null)
+        //{
+        //    foreach (var issue in result.Issues)
+        //    {
+        //        var match = Entry.Match(issue.Location);
+        //        int? original = match.Success &&
+        //            int.TryParse(match.Groups[1].Value, out int index) &&
+        //            index < prepared.OriginalIndexes.Count ? prepared.OriginalIndexes[index] : null;
 
-                Row(issues, file, issue.Level, issue.Location, original,
-                    issue.Line, issue.Column, issue.Message);
-            }
-        }
+        //        Row(issues, file, issue.Level, issue.Location, original,
+        //            issue.Line, issue.Column, issue.Message);
+        //    }
+        //}
 
-        // Deixar as contagens vazias quando a validação não foi concluída!
+        // Deixar as contagens vazias quando a validação não foi concluída!result?.Warnings
         Row(summary, file, status, prepared?.OriginalCount, prepared?.RetainedCount,
-            prepared?.ExcludedCount, result?.Errors, result?.Warnings, result?.Information, elapsed,
+            prepared?.ExcludedCount, result?.Errors, result?.Information, elapsed,
             readMs, prepareMs, validationMs, sessionState, inserted, ignored, rejected);
     }
 

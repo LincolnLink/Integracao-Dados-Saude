@@ -117,8 +117,8 @@ public sealed class ValidationBatchService(
                         sessionState = validator.LastState;
                     }
                     status = result.HasErrors ? "COM_ERROS" : "SEM_ERROS_DETECTADOS";
-                    if (result.HasErrors)
-                        failure = $"Validação FHIR com {result.Errors} erro(s). Consulte Ocorrencias.csv.";
+                    //if (result.HasErrors)
+                        //failure = $"Validação FHIR com {result.Errors} erro(s). Consulte Ocorrencias.csv.";
                 }
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested)
