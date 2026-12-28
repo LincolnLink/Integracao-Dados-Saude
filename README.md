@@ -1,6 +1,5 @@
 # Integracao-Dados-Saude
-Sistema web para integração padronizada de dados de saúde utilizando HL7 FHIR, com controle de acesso e auditoria.
-
+Protótipo Web com API RESTful baseada em HL7 FHIR R4, desenvolvido com ASP.NET Core, React e SQL
 
 # instalados
 
