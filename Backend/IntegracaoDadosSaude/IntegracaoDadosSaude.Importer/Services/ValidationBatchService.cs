@@ -117,8 +117,8 @@ public sealed class ValidationBatchService(
                         sessionState = validator.LastState;
                     }
                     status = result.HasErrors ? "COM_ERROS" : "SEM_ERROS_DETECTADOS";
-                    //if (result.HasErrors)
-                        //failure = $"Validação FHIR com {result.Errors} erro(s). Consulte Ocorrencias.csv.";
+                    if (result.HasErrors)
+                        failure = $"Validação FHIR com {result.Errors} erro(s).";
                 }
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested)
@@ -198,8 +198,7 @@ public sealed class ValidationBatchService(
             }
 
             reports.Write(file, status, timer.ElapsedMilliseconds, prepared, result, failure,
-                readMs, prepareMs, validationMs, sessionState, inserted, ignored, rejected);
-            if (counts != null) reports.WriteCounts(file, counts);
+                readMs, prepareMs, validationMs, sessionState, inserted, ignored, rejected, counts);
             Console.WriteLine($"  [ImportHistory] {(approved ? "Completed" : "Failed")} | {historyId} | {timer.ElapsedMilliseconds} ms");
             Console.WriteLine($"  Inseridos: {inserted} | Reutilizados: {ignored} | Rejeitados: {rejected}");
             if (failure != null) Console.WriteLine($"  [{status}] {failure}");
