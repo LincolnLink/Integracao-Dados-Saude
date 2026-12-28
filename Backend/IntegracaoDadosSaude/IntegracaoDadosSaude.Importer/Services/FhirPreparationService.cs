@@ -85,7 +85,11 @@ namespace IntegracaoDadosSaude.Importer.Services
 
                 indexes.Add(i);
                 if (type == "Patient") PreparePatient(resource, Record);
-                if (type == "Observation") PrepareObservation(resource, Record);
+                if (type == "Observation")
+                {
+                    PrepareSyntheaPanelCategory(resource, fullUrl, entries, Record);
+                    PrepareObservation(resource, Record);
+                }
             }
 
             if (indexes.Count == 0)
@@ -132,6 +136,67 @@ namespace IntegracaoDadosSaude.Importer.Services
             }
             if (extensions.Count == 0) patient.Remove("extension");
         }
+
+        // Regra local para a amostra Synthea R4 de setembro de 2019.
+        // Fonte do mapeamento do painel 55405-5, observação 10230-1:
+        // https://github.com/synthetichealth/synthea/blob/42693e94610b43d4e959ab3e10be95d5a28cf8c6/src/main/resources/modules/congestive_heart_failure.json#L474-L496
+        // Aplica-se só ao recorte experimental. O código LAB isolado não determina
+        // a categoria de cada observação em um laudo clínico genérico.
+        private static void PrepareSyntheaPanelCategory(
+            JsonObject observation, string fullUrl, JsonArray entries,
+            Action<string, string, string> record)
+        {
+            const string labSystem = "http://terminology.hl7.org/CodeSystem/v2-0074";
+
+            if (SingleCategory(observation) is not JsonObject coding ||
+                Text(coding, "system") != Category || Text(coding, "code") != "vital-sign" ||
+                Text(coding, "display") != "vital-sign" || coding.Count != 3 ||
+                Text(observation, "status") != "final" || observation.ContainsKey("meta") ||
+                observation.ContainsKey("modifierExtension") ||
+                !HasLoinc(observation, "10230-1") || Codings(observation, "code").Count() != 1 ||
+                !HasMeasurement(observation, "%") ||
+                !fullUrl.StartsWith("urn:uuid:", StringComparison.Ordinal) ||
+                fullUrl != "urn:uuid:" + Text(observation, "id"))
+                return;
+
+            // Consultar o Bundle completo antes de excluir os laudos do recorte.
+            // Se houver múltiplos laudos ou valores conflitantes, deixar para revisão.
+            var reports = entries.OfType<JsonObject>()
+                .Select(e => e["resource"]).OfType<JsonObject>()
+                .Where(r => Text(r, "resourceType") == "DiagnosticReport" &&
+                    Objects(r, "result").Any(v => Text(v, "reference") == fullUrl))
+                .Take(2).ToArray();
+            if (reports.Length != 1) return;
+
+            var report = reports[0];
+            if (Text(report, "status") != "final" || report.ContainsKey("modifierExtension") ||
+                report["result"] is not JsonArray { Count: 1 } ||
+                SingleCategory(report) is not JsonObject lab ||
+                Text(lab, "system") != labSystem || Text(lab, "code") != "LAB" ||
+                !HasLoinc(report, "55405-5") || Codings(report, "code").Count() != 1 ||
+                !SameReference("subject") || !SameReference("encounter") ||
+                !SameTime("effectiveDateTime") || !SameTime("issued"))
+                return;
+
+            coding["code"] = "laboratory";
+            coding["display"] = "Laboratory";
+            record($"Categoria Synthea 55405-5 / 10230-1 | DiagnosticReport/{Text(report, "id")}",
+                "vital-sign | vital-sign", "laboratory | Laboratory");
+
+            bool SameReference(string key) =>
+                observation[key] is JsonObject a && report[key] is JsonObject b &&
+                Text(a, "reference") is string value && !string.IsNullOrWhiteSpace(value) &&
+                value == Text(b, "reference");
+
+            bool SameTime(string key) => Text(observation, key) is string value &&
+                !string.IsNullOrWhiteSpace(value) && value == Text(report, key);
+        }
+
+        private static JsonObject? SingleCategory(JsonObject resource) =>
+            resource["category"] is JsonArray { Count: 1 } categories &&
+            categories[0] is JsonObject category && category.Count == 1 &&
+            category["coding"] is JsonArray { Count: 1 } codings
+                ? codings[0] as JsonObject : null;
 
         private static void PrepareObservation(JsonObject observation, Action<string, string, string> record)
         {

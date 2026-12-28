@@ -7,8 +7,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
-using System.Net.Http.Json;
-using System.Text.Json;
+using IntegracaoDadosSaude.Application.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace IntegracaoDadosSaude.Importer
 {
@@ -16,14 +16,16 @@ namespace IntegracaoDadosSaude.Importer
     {
         static async Task<int> Main(string[] args)
         {
-            Console.WriteLine("=== IMPORTADOR FHIR R4 | TESTE DE PREPARAÇÃO ===");
+            bool warmUp = args.Contains("--aquecer", StringComparer.OrdinalIgnoreCase);
+            Console.WriteLine(warmUp ? "=== IMPORTADOR FHIR R4 | AQUECIMENTO ==="
+                : "=== IMPORTADOR FHIR R4 | VALIDAÇÃO DO RECORTE ===");
 
             try
             {
                 var builder = Host.CreateApplicationBuilder(
                     new HostApplicationBuilderSettings
                     {
-                        Args = args,
+                        Args = args.Where(a => !a.Equals("--aquecer", StringComparison.OrdinalIgnoreCase)).ToArray(),
                         ContentRootPath = AppContext.BaseDirectory
                     });
 
@@ -46,14 +48,7 @@ namespace IntegracaoDadosSaude.Importer
                         settings.ReportDirectory = Path.GetFullPath(settings.ReportDirectory, root);
                 });
 
-                builder.Services.AddHttpClient("FhirValidator", client =>
-                {
-                    client.BaseAddress = new Uri(configuration["FhirValidator:BaseUrl"]
-                        ?? throw new InvalidOperationException("URL do validador ausente."));
-
-                    client.Timeout = TimeSpan.FromSeconds(
-                        configuration.GetValue<int>("FhirValidator:TimeoutSeconds", 240));
-                });
+                builder.Logging.AddFilter("System.Net.Http.HttpClient.FhirValidator", LogLevel.Warning);
 
                 using var host = builder.Build();
                 await host.StartAsync();
@@ -63,17 +58,57 @@ namespace IntegracaoDadosSaude.Importer
                     await using var scope = host.Services.CreateAsyncScope();
                     var services = scope.ServiceProvider;
 
-                    bool filesOk = await PrepareFilesAsync(services);
-                    bool databaseOk = await CheckDatabaseAsync(services);
-                    bool validatorOk = await CheckValidatorAsync(services, configuration);
+                    bool databaseOk = warmUp || await CheckDatabaseAsync(services);
+                    var token = services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping;
+                    var validator = services.GetRequiredService<IFhirValidationService>();
+                    try
+                    {
+                        string version = await validator.GetVersionAsync(token);
+                        Console.WriteLine($"[OK] Validador Java {version} | FHIR R4 4.0.1 | Sem terminologia remota");
+                    }
+                    catch (Exception ex) when (!token.IsCancellationRequested &&
+                        ex is HttpRequestException or OperationCanceledException or
+                            System.Text.Json.JsonException or InvalidDataException)
+                    {
+                        if (warmUp)
+                        {
+                            Console.WriteLine("[ERRO] Confira o contêiner do validador Java e a porta configurada.");
+                            return 2;
+                        }
+                        Console.WriteLine("[AVISO] Versão indisponível. O lote tentará a validação por arquivo.");
+                    }
 
-                    Console.WriteLine("=== FIM DO TESTE DE PREPARAÇÃO | NENHUM DADO IMPORTADO ===");
-                    return filesOk && databaseOk && validatorOk ? 0 : 1;
+                    if (warmUp)
+                    {
+                        var manager = services.GetRequiredService<FhirSessionManager>();
+                        return await manager.WarmUpAsync(token);
+                    }
+
+                    var batch = services.GetRequiredService<ValidationBatchService>();
+                    int result = await batch.RunAsync(token);
+                    Console.WriteLine("=== FIM DA VALIDAÇÃO | NENHUM DADO IMPORTADO ===");
+                    return databaseOk ? result : 2;
                 }
                 finally
                 {
                     await host.StopAsync();
                 }
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException
+                or System.Text.Json.JsonException)
+            {
+                Console.WriteLine($"Validação interrompida ou indisponível ({ex.GetType().Name}).");
+                return 2;
+            }
+            catch (OperationCanceledException)
+            {
+                Console.WriteLine("Validação interrompida. O relatório pode estar incompleto.");
+                return 2;
+            }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
+            {
+                Console.WriteLine($"[ERRO] {ex.Message}");
+                return 2;
             }
             catch (OptionsValidationException ex)
             {
@@ -86,7 +121,7 @@ namespace IntegracaoDadosSaude.Importer
                 Console.WriteLine("Confira o appsettings.json e os registros de serviços.");
             }
 
-            return 1;
+            return 2;
         }
 
         private static string GetImporterRoot()
@@ -102,76 +137,6 @@ namespace IntegracaoDadosSaude.Importer
 
             // Em uma publicação sem o .csproj, usa a pasta do executável.
             return AppContext.BaseDirectory;
-        }
-
-        private static async Task<bool> PrepareFilesAsync(IServiceProvider services)
-        {
-            var settings = services.GetRequiredService<IOptions<ImportSettings>>().Value;
-            var reader = services.GetRequiredService<FileReaderService>();
-
-            Console.WriteLine($"Entrada: {reader.GetInputDirectory()}");
-            Console.WriteLine($"Limite por execução: {settings.MaxFiles}");
-
-            try
-            {
-                // Prévia somente. Na importação, descontar os já processados antes do limite.
-                var files = reader.GetJsonFiles().Take(settings.MaxFiles).ToList();
-
-                if (files.Count == 0)
-                {
-                    Console.WriteLine("[AVISO] Nenhum arquivo JSON na pasta de entrada.");
-                    return false;
-                }
-
-                Console.WriteLine($"[OK] Arquivos JSON selecionados: {files.Count}");
-                var preparer = services.GetRequiredService<FhirPreparationService>();
-                int prepared = 0, total = 0, retained = 0, displays = 0, codes = 0, extensions = 0;
-
-                foreach (var path in files)
-                {
-                    Console.WriteLine(Path.GetFileName(path));
-                    try
-                    {
-                        string json = await reader.ReadFileAsync(path);
-                        var result = preparer.Prepare(json);
-
-                        total += result.OriginalCount;
-                        retained += result.RetainedCount;
-                        displays += result.Changes.Count(c => c.Operation == "Ajuste de display");
-                        codes += result.Changes.Count(c => c.Operation == "LOINC adicional");
-                        extensions += result.Changes.Count(c => c.Operation == "Extensão fora do recorte");
-                        prepared++;
-
-                        Console.WriteLine($"  [PREPARADO] {result.RetainedCount} de " +
-                            $"{result.OriginalCount} entradas mantidas. Fora do escopo: {result.ExcludedCount}.");
-                    }
-                    catch (JsonException ex)
-                    {
-                        Console.WriteLine($"  [ERRO] JSON inválido na linha {(ex.LineNumber ?? 0) + 1}.");
-                    }
-                    catch (InvalidDataException ex)
-                    {
-                        Console.WriteLine($"  [ERRO] {ex.Message}");
-                    }
-                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                    {
-                        Console.WriteLine($"  [ERRO] Falha ao ler arquivo ({ex.GetType().Name}).");
-                    }
-                }
-
-                Console.WriteLine($"Preparados: {prepared}/{files.Count} | Falhas: {files.Count - prepared}");
-                Console.WriteLine($"Entradas dos preparados: {total} | Mantidas: {retained} | " +
-                    $"Fora do escopo: {total - retained}");
-                Console.WriteLine($"Displays ajustados: {displays} | LOINC adicionais: {codes} | " +
-                    $"Extensões fora do recorte: {extensions}");
-                Console.WriteLine("Somente preparação em memória. Validação FHIR dos arquivos pendente.");
-                return prepared == files.Count;
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                Console.WriteLine($"[ERRO] Pasta de entrada: {ex.Message}");
-                return false;
-            }
         }
 
         private static async Task<bool> CheckDatabaseAsync(IServiceProvider services)
@@ -192,33 +157,5 @@ namespace IntegracaoDadosSaude.Importer
             }
         }
 
-        private static async Task<bool> CheckValidatorAsync(
-            IServiceProvider services, IConfiguration configuration)
-        {
-            try
-            {
-                var factory = services.GetRequiredService<IHttpClientFactory>();
-                using var client = factory.CreateClient("FhirValidator");
-                var endpoint = configuration["FhirValidator:VersionEndpoint"] ?? "validator/version";
-                var result = await client.GetFromJsonAsync<JsonElement>(endpoint);
-
-                if (result.ValueKind == JsonValueKind.Object &&
-                    result.TryGetProperty("validatorVersion", out var version) &&
-                    version.ValueKind == JsonValueKind.String &&
-                    !string.IsNullOrWhiteSpace(version.GetString()))
-                {
-                    Console.WriteLine($"[OK] Validador FHIR conectado. Versão: {version.GetString()}");
-                    return true;
-                }
-
-                Console.WriteLine("[ERRO] O validador não informou a versão.");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"[ERRO] Consulta ao validador FHIR: {ex.GetType().Name}.");
-            }
-
-            return false;
-        }
     }
 }
