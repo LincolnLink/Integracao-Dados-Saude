@@ -5,6 +5,8 @@ namespace IntegracaoDadosSaude.Application.Interfaces.Clinical
 {
     public interface IConditionService
     {
+        Task<bool> ImportAsync(Guid id, CreateConditionDto dto);
+
         Task<IEnumerable<ConditionDto>> GetAllAsync();
 
         Task<ConditionDto?> GetByIdAsync(Guid id);

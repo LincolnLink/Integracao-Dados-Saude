@@ -5,6 +5,8 @@ namespace IntegracaoDadosSaude.Application.Interfaces.Clinical
 {
     public interface IAllergyService
     {
+        Task<bool> ImportAsync(Guid id, CreateAllergyIntoleranceDto dto);
+
         Task<IEnumerable<AllergyIntoleranceDto>> GetAllAsync();
 
         Task<IEnumerable<AllergyIntoleranceDto>> GetByPatientIdAsync(

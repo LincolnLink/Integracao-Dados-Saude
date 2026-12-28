@@ -4,6 +4,8 @@ namespace IntegracaoDadosSaude.Application.Interfaces.Clinical
 {
     public interface IImmunizationService
     {
+        Task<bool> ImportAsync(Guid id, CreateImmunizationDto dto);
+
         Task<IEnumerable<ImmunizationDto>> GetAllAsync();
 
         Task<ImmunizationDto?> GetByIdAsync(Guid id);

@@ -91,8 +91,13 @@ namespace IntegracaoDadosSaude.Application.Services.Clinical
 
             var id = Id(dto.Id);
 
-            if (await _medicationRequestRepository.ExistsAsync(id))
+            if (await GetByIdAsync(id) is { } existing)
+            {
+                var incoming = new MedicationRequest { Id = id };
+                await ApplyDtoAsync(incoming, dto, references);
+                ImportComparison.EnsureSame(existing, MapToDto(incoming));
                 return false;
+            }
 
             await InsertAsync(id, dto, references);
 

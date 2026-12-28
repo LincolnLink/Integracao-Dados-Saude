@@ -54,13 +54,19 @@ namespace IntegracaoDadosSaude.Application.Services
             return organization is null ? null : ToDto(organization);
         }
 
-        public async Task<OrganizationDto> CreateAsync(
-            CreateOrganizationDto dto)
-        {
-            await _createValidator.ValidateAndThrowAsync(dto);
-            await ValidateUniqueIdentifiersAsync(dto.Identifier);
+        public async Task<OrganizationDto> CreateAsync(CreateOrganizationDto dto) =>
+            await SaveNewAsync(dto, null) ?? throw new InvalidOperationException();
 
-            var id = Guid.NewGuid();
+        public async Task<bool> ImportAsync(Guid id, CreateOrganizationDto dto) =>
+            await SaveNewAsync(dto, id) is not null;
+
+        // Somente a importação pode fornecer o ID. A API continua gerando um novo.
+        private async Task<OrganizationDto?> SaveNewAsync(CreateOrganizationDto dto, Guid? sourceId)
+        {
+            if (sourceId == Guid.Empty) throw new ArgumentException("ID de origem vazio.");
+            var id = sourceId ?? Guid.NewGuid();
+            await _createValidator.ValidateAndThrowAsync(dto);
+            await ValidateUniqueIdentifiersAsync(dto.Identifier, sourceId);
 
             var organization = new Organization
             {
@@ -74,11 +80,17 @@ namespace IntegracaoDadosSaude.Application.Services
                 Type = MapTypes(dto.Type, id)
             };
 
+            if (sourceId.HasValue && await GetByIdAsync(id) is { } existing)
+            {
+                ImportComparison.EnsureSame(existing, ToDto(organization));
+                return null;
+            }
+
             await _repository.AddAsync(organization);
             await _unitOfWork.SaveChangesAsync();
 
-            _logger.LogInformation(
-                "Organização {OrganizationId} cadastrada.", id);
+            if (!sourceId.HasValue)
+                _logger.LogInformation("Organização {OrganizationId} cadastrada.", id);
 
             return ToDto(organization);
         }

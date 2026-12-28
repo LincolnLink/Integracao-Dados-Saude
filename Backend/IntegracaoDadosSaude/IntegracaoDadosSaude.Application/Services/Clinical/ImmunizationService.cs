@@ -64,15 +64,29 @@ namespace IntegracaoDadosSaude.Application.Services.Clinical
             return immunizations.Select(MapToDto).ToList();
         }
 
-        public async Task<ImmunizationDto> CreateAsync(
-            CreateImmunizationDto dto)
+        public async Task<ImmunizationDto> CreateAsync(CreateImmunizationDto dto) =>
+            await SaveNewAsync(dto, null) ?? throw new InvalidOperationException();
+
+        public async Task<bool> ImportAsync(Guid id, CreateImmunizationDto dto) =>
+            await SaveNewAsync(dto, id) is not null;
+
+        // Somente a importação pode fornecer o ID. A API continua gerando um novo.
+        private async Task<ImmunizationDto?> SaveNewAsync(CreateImmunizationDto dto, Guid? sourceId)
         {
+            if (sourceId == Guid.Empty) throw new ArgumentException("ID de origem vazio.");
+            var id = sourceId ?? Guid.NewGuid();
             var immunization = new Immunization
             {
-                Id = Guid.NewGuid()
+                Id = id
             };
 
             await ApplyDtoAsync(immunization, dto);
+
+            if (sourceId.HasValue && await GetByIdAsync(id) is { } existing)
+            {
+                ImportComparison.EnsureSame(existing, MapToDto(immunization));
+                return null;
+            }
 
             await _immunizationRepository.AddAsync(immunization);
             await _unitOfWork.SaveChangesAsync();

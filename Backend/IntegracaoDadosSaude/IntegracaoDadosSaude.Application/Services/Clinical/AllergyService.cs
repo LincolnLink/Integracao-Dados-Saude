@@ -48,9 +48,17 @@ namespace IntegracaoDadosSaude.Application.Services.Clinical
             return allergy is null ? null : ToDto(allergy);
         }
 
-        public async Task<AllergyIntoleranceDto> CreateAsync(
-            CreateAllergyIntoleranceDto dto)
+        public async Task<AllergyIntoleranceDto> CreateAsync(CreateAllergyIntoleranceDto dto) =>
+            await SaveNewAsync(dto, null) ?? throw new InvalidOperationException();
+
+        public async Task<bool> ImportAsync(Guid id, CreateAllergyIntoleranceDto dto) =>
+            await SaveNewAsync(dto, id) is not null;
+
+        // Somente a importação pode fornecer o ID. A API continua gerando um novo.
+        private async Task<AllergyIntoleranceDto?> SaveNewAsync(CreateAllergyIntoleranceDto dto, Guid? sourceId)
         {
+            if (sourceId == Guid.Empty) throw new ArgumentException("ID de origem vazio.");
+            var id = sourceId ?? Guid.NewGuid();
             ValidateDto(dto);
 
             var patientId = ReadPatientReference(
@@ -62,11 +70,17 @@ namespace IntegracaoDadosSaude.Application.Services.Clinical
 
             var allergy = new AllergyIntolerance
             {
-                Id = Guid.NewGuid(),
+                Id = id,
                 PatientId = patientId
             };
 
             ApplyFields(allergy, dto);
+
+            if (sourceId.HasValue && await GetByIdAsync(id) is { } existing)
+            {
+                ImportComparison.EnsureSame(existing, ToDto(allergy));
+                return null;
+            }
 
             await _repository.AddAsync(allergy);
             await _unitOfWork.SaveChangesAsync();

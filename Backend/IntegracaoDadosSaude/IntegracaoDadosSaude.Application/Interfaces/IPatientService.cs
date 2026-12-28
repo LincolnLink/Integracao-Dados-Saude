@@ -14,6 +14,8 @@ namespace IntegracaoDadosSaude.Application.Interfaces
 
         Task<PatientDto> CreateAsync(CreatePatientDto dto);
 
+        Task<bool> ImportAsync(PatientDto dto);
+
         Task<bool> UpdateAsync(Guid id, UpdatePatientDto dto);
 
         Task<bool> DeactivateAsync(Guid id);

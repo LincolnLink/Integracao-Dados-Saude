@@ -55,13 +55,28 @@ namespace IntegracaoDadosSaude.Application.Services.Clinical
             return conditions.Select(ToDto).ToList();
         }
 
-        public async Task<ConditionDto> CreateAsync(CreateConditionDto dto)
+        public async Task<ConditionDto> CreateAsync(CreateConditionDto dto) =>
+            await SaveNewAsync(dto, null) ?? throw new InvalidOperationException();
+
+        public async Task<bool> ImportAsync(Guid id, CreateConditionDto dto) =>
+            await SaveNewAsync(dto, id) is not null;
+
+        // Somente a importação pode fornecer o ID. A API continua gerando um novo.
+        private async Task<ConditionDto?> SaveNewAsync(CreateConditionDto dto, Guid? sourceId)
         {
+            if (sourceId == Guid.Empty) throw new ArgumentException("ID de origem vazio.");
+            var id = sourceId ?? Guid.NewGuid();
             ValidateDto(dto);
 
-            var condition = MapCondition(dto, Guid.NewGuid());
+            var condition = MapCondition(dto, id);
 
             await ValidateReferencesAsync(condition);
+
+            if (sourceId.HasValue && await GetByIdAsync(id) is { } existing)
+            {
+                ImportComparison.EnsureSame(existing, ToDto(condition));
+                return null;
+            }
 
             await _repository.AddAsync(condition);
             await _unitOfWork.SaveChangesAsync();

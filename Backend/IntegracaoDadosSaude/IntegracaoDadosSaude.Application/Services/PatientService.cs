@@ -9,6 +9,7 @@ namespace IntegracaoDadosSaude.Application.Services
 {
     public class PatientService : IPatientService
     {
+        private const string SyntheaSystem = "https://github.com/synthetichealth/synthea";
         private readonly IPatientRepository _repository;
         private readonly IUnitOfWork _unitOfWork;
 
@@ -52,26 +53,57 @@ namespace IntegracaoDadosSaude.Application.Services
 
         public async Task<PatientDto> CreateAsync(CreatePatientDto dto)
         {
-            ValidateResourceType(dto);
+            var patient = MapPatient(dto, Guid.NewGuid());
+            await InsertAsync(patient);
+            return ToDto(patient);
+        }
 
-            var patient = new Patient
+        public async Task<bool> ImportAsync(PatientDto dto)
+        {
+            ArgumentNullException.ThrowIfNull(dto);
+            if (!Guid.TryParseExact(dto.Id, "D", out var id) || id == Guid.Empty)
+                throw new ArgumentException("Patient.id deve conter o GUID de origem do Synthea.");
+
+            var patient = MapPatient(dto, id);
+            var source = patient.Identifier.Where(x => x.System == SyntheaSystem).ToList();
+            if (source.Count != 1)
+                throw new ArgumentException("Esperado um identificador do Synthea por Patient.");
+
+            // Não usar SSN, nome ou documentos genéricos para fundir dois cadastros.
+            var candidates = await _repository.FindByIdentifierCandidatesAsync(
+                SyntheaSystem, source[0].Value);
+            if (candidates.Any(x => x.Id != id))
+                throw new InvalidDataException("Identificador Synthea associado a outro Patient.id.");
+
+            var existing = await _repository.GetByIdWithDetailsAsync(id);
+            if (existing != null)
             {
-                Id = Guid.NewGuid(),
+                ImportComparison.EnsureSame(ToDto(existing), ToDto(patient));
+                return false;
+            }
+
+            await InsertAsync(patient);
+            return true;
+        }
+
+        private async Task InsertAsync(Patient patient)
+        {
+            await _repository.AddAsync(patient);
+            await _unitOfWork.SaveChangesAsync();
+        }
+
+        private static Patient MapPatient(CreatePatientDto dto, Guid id)
+        {
+            ValidateResourceType(dto);
+            return new Patient
+            {
+                Id = id,
                 Gender = dto.Gender,
                 BirthDate = dto.BirthDate,
-                Active = dto.Active
+                Active = dto.Active,
+                Name = MapNames(dto.Name, id),
+                Identifier = MapIdentifiers(dto.Identifier, id)
             };
-
-            patient.Name = MapNames(dto.Name, patient.Id);
-
-            patient.Identifier =
-                MapIdentifiers(dto.Identifier, patient.Id);
-
-            await _repository.AddAsync(patient);
-
-            await _unitOfWork.SaveChangesAsync();
-
-            return ToDto(patient);
         }
 
         public async Task<bool> UpdateAsync(Guid id, UpdatePatientDto dto)

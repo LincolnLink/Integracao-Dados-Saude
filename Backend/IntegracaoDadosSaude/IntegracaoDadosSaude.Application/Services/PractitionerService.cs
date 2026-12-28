@@ -45,14 +45,20 @@ namespace IntegracaoDadosSaude.Application.Services
             return practitioner is null ? null : ToDto(practitioner);
         }
 
-        public async Task<PractitionerDto> CreateAsync(
-            CreatePractitionerDto dto)
+        public async Task<PractitionerDto> CreateAsync(CreatePractitionerDto dto) =>
+            await SaveNewAsync(dto, null) ?? throw new InvalidOperationException();
+
+        public async Task<bool> ImportAsync(Guid id, CreatePractitionerDto dto) =>
+            await SaveNewAsync(dto, id) is not null;
+
+        // Somente a importação pode fornecer o ID. A API continua gerando um novo.
+        private async Task<PractitionerDto?> SaveNewAsync(CreatePractitionerDto dto, Guid? sourceId)
         {
+            if (sourceId == Guid.Empty) throw new ArgumentException("ID de origem vazio.");
+            var id = sourceId ?? Guid.NewGuid();
             ValidateResourceType(dto);
 
-            await ValidateIdentifiersAsync(dto.Identifier);
-
-            var id = Guid.NewGuid();
+            await ValidateIdentifiersAsync(dto.Identifier, sourceId);
 
             var practitioner = new Practitioner
             {
@@ -64,6 +70,12 @@ namespace IntegracaoDadosSaude.Application.Services
                 Telecom = MapTelecom(dto.Telecom, id),
                 Address = MapAddresses(dto.Address, id)
             };
+
+            if (sourceId.HasValue && await GetByIdAsync(id) is { } existing)
+            {
+                ImportComparison.EnsureSame(existing, ToDto(practitioner));
+                return null;
+            }
 
             await _repository.AddAsync(practitioner);
             await _unitOfWork.SaveChangesAsync();

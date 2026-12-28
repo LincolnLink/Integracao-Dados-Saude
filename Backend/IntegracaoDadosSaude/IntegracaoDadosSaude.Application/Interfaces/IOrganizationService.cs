@@ -5,6 +5,8 @@ namespace IntegracaoDadosSaude.Application.Interfaces
 {
     public interface IOrganizationService
     {
+        Task<bool> ImportAsync(Guid id, CreateOrganizationDto dto);
+
         Task<IEnumerable<OrganizationDto>> GetAllAsync();
 
         Task<OrganizationDto?> GetByIdAsync(Guid id);

@@ -56,6 +56,7 @@ namespace IntegracaoDadosSaude.Importer.Configuration
 
             services.AddScoped<FhirSessionManager>();
             services.AddScoped<CsvReportService>();
+            services.AddScoped<BundleImportService>();
             services.AddScoped<ValidationBatchService>();
 
             return services;

@@ -18,7 +18,7 @@ namespace IntegracaoDadosSaude.Importer
         {
             bool warmUp = args.Contains("--aquecer", StringComparer.OrdinalIgnoreCase);
             Console.WriteLine(warmUp ? "=== IMPORTADOR FHIR R4 | AQUECIMENTO ==="
-                : "=== IMPORTADOR FHIR R4 | VALIDAÇÃO E HISTÓRICO ===");
+                : "=== IMPORTADOR FHIR R4 | VALIDAÇÃO E GRAVAÇÃO CLÍNICA ===");
 
             try
             {
@@ -86,7 +86,7 @@ namespace IntegracaoDadosSaude.Importer
 
                     var batch = services.GetRequiredService<ValidationBatchService>();
                     int result = await batch.RunAsync(token);
-                    Console.WriteLine("=== FIM DA VALIDAÇÃO | SOMENTE HISTÓRICO, SEM GRAVAÇÃO CLÍNICA ===");
+                    Console.WriteLine("=== FIM DA IMPORTAÇÃO | CONFIRA O HISTÓRICO E OS RELATÓRIOS ===");
                     return result;
                 }
                 finally

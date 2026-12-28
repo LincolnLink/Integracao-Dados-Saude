@@ -45,7 +45,7 @@ public sealed class ValidationBatchService(
             Console.WriteLine($"Processando {file}...");
             var timer = Stopwatch.StartNew();
 
-            // Um DbContext por arquivo. A sessão Java e os CSVs continuam no escopo do lote.
+            // Escopo do histórico inicial. A sessão Java e os CSVs continuam no escopo do lote.
             await using var scope = scopes.CreateAsyncScope();
             var history = scope.ServiceProvider.GetRequiredService<IImportHistoryService>();
             var start = new StartImportHistoryDto { ExecutionId = executionId, FileName = file };
@@ -142,31 +142,66 @@ public sealed class ValidationBatchService(
                 };
             }
 
-            timer.Stop();
-            bool approved = result is { HasErrors: false } && failure == null;
-            var finish = new FinishImportHistoryDto
+            List<ImportCount>? counts = null;
+            if (result is { HasErrors: false } && failure == null && prepared != null)
             {
-                Status = approved ? ImportStatus.Validated : ImportStatus.Failed,
-                DurationMs = timer.ElapsedMilliseconds,
-                ErrorMessage = approved ? null : failure ?? "Validação inconclusiva."
-                // Os contadores de recursos importados permanecem em zero nesta etapa.
-            };
-            try
-            {
-                await history.FinishAsync(historyId, finish);
+                try
+                {
+                    // O histórico inicial já está salvo fora da transação clínica.
+                    await using var clinical = scopes.CreateAsyncScope();
+                    var importer = clinical.ServiceProvider.GetRequiredService<BundleImportService>();
+                    counts = await importer.SaveApprovedAsync(prepared, historyId, timer, token);
+                    status = "COMPLETED";
+                }
+                catch (OperationCanceledException) when (token.IsCancellationRequested)
+                {
+                    cancelled = true;
+                    status = "CANCELADO";
+                    failure = "Importação cancelada pelo operador.";
+                }
+                catch (Exception ex)
+                {
+                    status = "FALHA_PERSISTENCIA";
+                    failure = ex is InvalidDataException ? ex.Message :
+                        $"Falha na transação ({ex.GetType().Name}). Confira o histórico.";
+                }
             }
-            catch (Exception ex)
+
+            timer.Stop();
+            bool approved = counts != null;
+            int inserted = counts?.Sum(c => c.Inserted) ?? 0;
+            int ignored = counts?.Sum(c => c.Ignored) ?? 0;
+            int rejected = approved ? 0 : prepared?.RetainedCount ?? 0;
+            if (!approved)
             {
-                Console.WriteLine($"[ERRO] Falha ao finalizar ImportHistory {historyId} ({ex.GetType().Name}).");
-                Console.WriteLine("Verifique o registro no SQL antes de repetir o lote.");
-                reports.Write(file, "FALHA_HISTORICO", timer.ElapsedMilliseconds, prepared, result,
-                    $"Falha ao finalizar o histórico {historyId}.", readMs, prepareMs, validationMs, sessionState);
-                return 2;
+                // Após rollback, um contexto limpo impede salvar alterações pendentes
+                // ou sobrescrever um Completed caso a confirmação tenha sido ambígua.
+                try
+                {
+                    await using var recovery = scopes.CreateAsyncScope();
+                    await recovery.ServiceProvider.GetRequiredService<IImportHistoryService>()
+                        .FinishAsync(historyId, new FinishImportHistoryDto
+                        {
+                            Status = ImportStatus.Failed,
+                            DurationMs = timer.ElapsedMilliseconds,
+                            RejectedCount = rejected,
+                            ErrorMessage = failure ?? "Validação inconclusiva."
+                        });
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[ERRO] Confira ImportHistory {historyId} antes de repetir ({ex.GetType().Name}).");
+                    reports.Write(file, "FALHA_HISTORICO", timer.ElapsedMilliseconds, prepared, result,
+                        $"Falha ao finalizar o histórico {historyId}. {failure}", readMs, prepareMs, validationMs, sessionState);
+                    return 2;
+                }
             }
 
             reports.Write(file, status, timer.ElapsedMilliseconds, prepared, result, failure,
-                readMs, prepareMs, validationMs, sessionState);
-            Console.WriteLine($"  [ImportHistory] {finish.Status} | {historyId} | {timer.ElapsedMilliseconds} ms");
+                readMs, prepareMs, validationMs, sessionState, inserted, ignored, rejected);
+            if (counts != null) reports.WriteCounts(file, counts);
+            Console.WriteLine($"  [ImportHistory] {(approved ? "Completed" : "Failed")} | {historyId} | {timer.ElapsedMilliseconds} ms");
+            Console.WriteLine($"  Inseridos: {inserted} | Reutilizados: {ignored} | Rejeitados: {rejected}");
             if (failure != null) Console.WriteLine($"  [{status}] {failure}");
             if (cancelled) return 2;
             if (result == null)
@@ -186,9 +221,9 @@ public sealed class ValidationBatchService(
         }
 
         Console.WriteLine($"Tempo do lote com relatórios: {batchTime.Elapsed.TotalSeconds:F2} s");
-        Console.WriteLine($"Sem erros detectados: {ok}/{files.Count} | Com erros: {withErrors} | " +
+        Console.WriteLine($"Concluídos: {ok}/{files.Count} | Com erros: {withErrors} | " +
             $"Sem validação concluída: {notValidated} | Já importados: {skipped}");
-        Console.WriteLine($"Totais | Erros: {errors} | Avisos: {warnings} | Informações: {information}");
+        Console.WriteLine($"Validador FHIR | Erros: {errors} | Avisos: {warnings} | Informações: {information}");
         return notValidated > 0 ? 2 : withErrors > 0 ? 1 : 0;
     }
 

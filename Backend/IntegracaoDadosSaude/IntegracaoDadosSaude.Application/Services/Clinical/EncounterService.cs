@@ -53,13 +53,28 @@ namespace IntegracaoDadosSaude.Application.Services
             return encounters.Select(ToDto).ToList();
         }
 
-        public async Task<EncounterDto> CreateAsync(CreateEncounterDto dto)
+        public async Task<EncounterDto> CreateAsync(CreateEncounterDto dto) =>
+            await SaveNewAsync(dto, null) ?? throw new InvalidOperationException();
+
+        public async Task<bool> ImportAsync(Guid id, CreateEncounterDto dto) =>
+            await SaveNewAsync(dto, id) is not null;
+
+        // Somente a importação pode fornecer o ID. A API continua gerando um novo.
+        private async Task<EncounterDto?> SaveNewAsync(CreateEncounterDto dto, Guid? sourceId)
         {
+            if (sourceId == Guid.Empty) throw new ArgumentException("ID de origem vazio.");
+            var id = sourceId ?? Guid.NewGuid();
             ValidateDto(dto);
 
-            var encounter = MapEncounter(dto, Guid.NewGuid());
+            var encounter = MapEncounter(dto, id);
 
             await ValidateReferencesAsync(encounter);
+
+            if (sourceId.HasValue && await GetByIdAsync(id) is { } existing)
+            {
+                ImportComparison.EnsureSame(existing, ToDto(encounter));
+                return null;
+            }
 
             await _repository.AddAsync(encounter);
             await _unitOfWork.SaveChangesAsync();

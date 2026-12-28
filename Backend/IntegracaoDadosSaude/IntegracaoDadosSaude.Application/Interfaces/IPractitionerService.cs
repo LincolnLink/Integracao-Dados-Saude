@@ -5,6 +5,8 @@ namespace IntegracaoDadosSaude.Application.Interfaces
 {
     public interface IPractitionerService
     {
+        Task<bool> ImportAsync(Guid id, CreatePractitionerDto dto);
+
         Task<IEnumerable<PractitionerDto>> GetAllAsync();
 
         Task<PractitionerDto?> GetByIdAsync(Guid id);

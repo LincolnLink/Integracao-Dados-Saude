@@ -4,6 +4,8 @@ namespace IntegracaoDadosSaude.Application.Interfaces.Clinical
 {
     public interface IProcedureService
     {
+        Task<bool> ImportAsync(Guid id, CreateProcedureDto dto);
+
         Task<IEnumerable<ProcedureDto>> GetAllAsync();
 
         Task<ProcedureDto?> GetByIdAsync(Guid id);

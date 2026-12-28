@@ -17,7 +17,8 @@ public sealed class CsvReportService(IOptions<ImportSettings> settings)
         _directory = Path.Combine(settings.Value.ReportDirectory,
             $"{DateTime.UtcNow:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}");
         Directory.CreateDirectory(_directory);
-        Header("Resumo", "Arquivo;Resultado;Originais;Mantidas;ForaEscopo;Erros;Avisos;Informacoes;DuracaoTotalMs;LeituraMs;PreparacaoMs;ValidacaoHttpMs;Sessao");
+        Header("Resumo", "Arquivo;Resultado;Originais;Mantidas;ForaEscopo;Erros;Avisos;Informacoes;DuracaoTotalMs;LeituraMs;PreparacaoMs;ValidacaoHttpMs;Sessao;Inseridos;Reutilizados;Rejeitados");
+        Header("Recursos", "Arquivo;Tipo;Inseridos;Reutilizados");
         Header("Ocorrencias", "Arquivo;Nivel;Local;IndiceOriginal;LinhaRecorte;ColunaRecorte;Mensagem");
         Header("Alteracoes", "Arquivo;IndiceOriginal;Tipo;Id;Operacao;Antes;Depois");
         return _directory;
@@ -25,7 +26,8 @@ public sealed class CsvReportService(IOptions<ImportSettings> settings)
 
     public void Write(string file, string status, long elapsed, FhirPreparationResult? prepared,
         FhirValidationResultDto? result, string? failure,
-        long? readMs, long? prepareMs, long? validationMs, string sessionState)
+        long? readMs, long? prepareMs, long? validationMs, string sessionState,
+        int inserted = 0, int ignored = 0, int rejected = 0)
     {
         using var changes = Append("Alteracoes");
         using var issues = Append("Ocorrencias");
@@ -56,7 +58,14 @@ public sealed class CsvReportService(IOptions<ImportSettings> settings)
         // Deixar as contagens vazias quando a validação não foi concluída!
         Row(summary, file, status, prepared?.OriginalCount, prepared?.RetainedCount,
             prepared?.ExcludedCount, result?.Errors, result?.Warnings, result?.Information, elapsed,
-            readMs, prepareMs, validationMs, sessionState);
+            readMs, prepareMs, validationMs, sessionState, inserted, ignored, rejected);
+    }
+
+    internal void WriteCounts(string file, IEnumerable<ImportCount> counts)
+    {
+        using var resources = Append("Recursos");
+        foreach (var count in counts)
+            Row(resources, file, count.Type, count.Inserted, count.Ignored);
     }
 
     private string PathFor(string name) => Path.Combine(_directory, name + ".csv");

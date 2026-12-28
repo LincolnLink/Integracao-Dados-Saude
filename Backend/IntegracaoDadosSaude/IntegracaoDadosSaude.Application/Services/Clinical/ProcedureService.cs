@@ -63,14 +63,29 @@ namespace IntegracaoDadosSaude.Application.Services.Clinical
             return procedures.Select(MapToDto).ToList();
         }
 
-        public async Task<ProcedureDto> CreateAsync(CreateProcedureDto dto)
+        public async Task<ProcedureDto> CreateAsync(CreateProcedureDto dto) =>
+            await SaveNewAsync(dto, null) ?? throw new InvalidOperationException();
+
+        public async Task<bool> ImportAsync(Guid id, CreateProcedureDto dto) =>
+            await SaveNewAsync(dto, id) is not null;
+
+        // Somente a importação pode fornecer o ID. A API continua gerando um novo.
+        private async Task<ProcedureDto?> SaveNewAsync(CreateProcedureDto dto, Guid? sourceId)
         {
+            if (sourceId == Guid.Empty) throw new ArgumentException("ID de origem vazio.");
+            var id = sourceId ?? Guid.NewGuid();
             var procedure = new Procedure
             {
-                Id = Guid.NewGuid()
+                Id = id
             };
 
             await ApplyDtoAsync(procedure, dto);
+
+            if (sourceId.HasValue && await GetByIdAsync(id) is { } existing)
+            {
+                ImportComparison.EnsureSame(existing, MapToDto(procedure));
+                return null;
+            }
 
             await _procedureRepository.AddAsync(procedure);
             await _unitOfWork.SaveChangesAsync();
