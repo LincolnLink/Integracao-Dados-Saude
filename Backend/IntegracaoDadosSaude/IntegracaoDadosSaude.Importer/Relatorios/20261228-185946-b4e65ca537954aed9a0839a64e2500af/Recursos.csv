@@ -1,0 +1,10 @@
+﻿Arquivo;Tipo;Inseridos;Reutilizados;Resultado
+"Esteban536_Barrios478_386698a5-e848-41b3-a67a-5d31cd0e821b.json";"Patient";"1";"0";"COMPLETED"
+"Esteban536_Barrios478_386698a5-e848-41b3-a67a-5d31cd0e821b.json";"Organization";"6";"0";"COMPLETED"
+"Esteban536_Barrios478_386698a5-e848-41b3-a67a-5d31cd0e821b.json";"Practitioner";"6";"0";"COMPLETED"
+"Esteban536_Barrios478_386698a5-e848-41b3-a67a-5d31cd0e821b.json";"Encounter";"80";"0";"COMPLETED"
+"Esteban536_Barrios478_386698a5-e848-41b3-a67a-5d31cd0e821b.json";"Condition";"14";"0";"COMPLETED"
+"Esteban536_Barrios478_386698a5-e848-41b3-a67a-5d31cd0e821b.json";"Immunization";"12";"0";"COMPLETED"
+"Esteban536_Barrios478_386698a5-e848-41b3-a67a-5d31cd0e821b.json";"Procedure";"46";"0";"COMPLETED"
+"Esteban536_Barrios478_386698a5-e848-41b3-a67a-5d31cd0e821b.json";"Observation";"327";"0";"COMPLETED"
+"Esteban536_Barrios478_386698a5-e848-41b3-a67a-5d31cd0e821b.json";"MedicationRequest";"9";"0";"COMPLETED"
