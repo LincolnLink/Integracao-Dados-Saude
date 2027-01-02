@@ -1,4 +1,5 @@
-﻿using IntegracaoDadosSaude.Application.DTOs.Clinical.Immunization;
+﻿using FluentValidation;
+using IntegracaoDadosSaude.Application.DTOs.Clinical.Immunization;
 using IntegracaoDadosSaude.Application.Interfaces.Clinical;
 using IntegracaoDadosSaude.Domain.Entities;
 using IntegracaoDadosSaude.Domain.Entities.Clinical;
@@ -15,12 +16,16 @@ namespace IntegracaoDadosSaude.Application.Services.Clinical
         private readonly IGenericRepository<Encounter> _encounterRepository;
         private readonly IUnitOfWork _unitOfWork;
 
+        private readonly IValidator<CreateImmunizationDto> _validator;
+
         public ImmunizationService(
+            IValidator<CreateImmunizationDto> validator,
             IImmunizationRepository immunizationRepository,
             IGenericRepository<Patient> patientRepository,
             IGenericRepository<Encounter> encounterRepository,
             IUnitOfWork unitOfWork)
         {
+            _validator = validator;
             _immunizationRepository = immunizationRepository;
             _patientRepository = patientRepository;
             _encounterRepository = encounterRepository;
@@ -73,6 +78,7 @@ namespace IntegracaoDadosSaude.Application.Services.Clinical
         // Somente a importação pode fornecer o ID. A API continua gerando um novo.
         private async Task<ImmunizationDto?> SaveNewAsync(CreateImmunizationDto dto, Guid? sourceId)
         {
+            await _validator.ValidateAndThrowAsync(dto);
             if (sourceId == Guid.Empty) throw new ArgumentException("ID de origem vazio.");
             var id = sourceId ?? Guid.NewGuid();
             var immunization = new Immunization
@@ -98,6 +104,7 @@ namespace IntegracaoDadosSaude.Application.Services.Clinical
             Guid id,
             UpdateImmunizationDto dto)
         {
+            await _validator.ValidateAndThrowAsync(dto);
             var immunization = await _immunizationRepository
                 .GetByIdAsync(id);
 
@@ -123,25 +130,6 @@ namespace IntegracaoDadosSaude.Application.Services.Clinical
             Immunization immunization,
             CreateImmunizationDto dto)
         {
-            if (dto.ResourceType != "Immunization")
-            {
-                throw new ArgumentException(
-                    "O resourceType deve ser Immunization.");
-            }
-
-            if (dto.Status is not
-                ("completed" or "entered-in-error" or "not-done"))
-            {
-                throw new ArgumentException(
-                    "Status de imunização inválido.");
-            }
-
-            if (dto.VaccineCode is null)
-            {
-                throw new ArgumentException(
-                    "O vaccineCode é obrigatório.");
-            }
-
             if (dto.VaccineCode.Coding is { Count: > 1 })
             {
                 throw new ArgumentException(
@@ -155,12 +143,6 @@ namespace IntegracaoDadosSaude.Application.Services.Clinical
             {
                 throw new ArgumentException(
                     "Informe o código ou o texto da vacina.");
-            }
-
-            if (dto.OccurrenceDateTime == default)
-            {
-                throw new ArgumentException(
-                    "A data de ocorrência é obrigatória.");
             }
 
             var patientId = ExtractReferenceId(

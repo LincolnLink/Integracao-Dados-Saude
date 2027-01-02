@@ -1,4 +1,4 @@
-﻿
+﻿using FluentValidation;
 using IntegracaoDadosSaude.Application.DTOs.Clinical.Allergy;
 using IntegracaoDadosSaude.Application.Interfaces.Clinical;
 using IntegracaoDadosSaude.Domain.Entities;
@@ -15,11 +15,15 @@ namespace IntegracaoDadosSaude.Application.Services.Clinical
         private readonly IGenericRepository<Patient> _patients;
         private readonly IUnitOfWork _unitOfWork;
 
+        private readonly IValidator<CreateAllergyIntoleranceDto> _validator;
+
         public AllergyService(
+            IValidator<CreateAllergyIntoleranceDto> validator,
             IAllergyIntoleranceRepository repository,
             IGenericRepository<Patient> patients,
             IUnitOfWork unitOfWork)
         {
+            _validator = validator;
             _repository = repository;
             _patients = patients;
             _unitOfWork = unitOfWork;
@@ -57,6 +61,7 @@ namespace IntegracaoDadosSaude.Application.Services.Clinical
         // Somente a importação pode fornecer o ID. A API continua gerando um novo.
         private async Task<AllergyIntoleranceDto?> SaveNewAsync(CreateAllergyIntoleranceDto dto, Guid? sourceId)
         {
+            await _validator.ValidateAndThrowAsync(dto);
             if (sourceId == Guid.Empty) throw new ArgumentException("ID de origem vazio.");
             var id = sourceId ?? Guid.NewGuid();
             ValidateDto(dto);
@@ -91,6 +96,7 @@ namespace IntegracaoDadosSaude.Application.Services.Clinical
         public async Task<bool> UpdateAsync(
             Guid id, UpdateAllergyDto dto)
         {
+            await _validator.ValidateAndThrowAsync(dto);
             ValidateDto(dto);
 
             if (dto.Id is not null &&
@@ -176,12 +182,6 @@ namespace IntegracaoDadosSaude.Application.Services.Clinical
         private static void ValidateDto(
             CreateAllergyIntoleranceDto dto)
         {
-            if (dto.ResourceType != "AllergyIntolerance")
-            {
-                throw new ArgumentException(
-                    "O resourceType deve ser AllergyIntolerance.");
-            }
-
             ReadPatientReference(dto.Patient?.Reference);
 
             SingleCoding(
@@ -212,14 +212,6 @@ namespace IntegracaoDadosSaude.Application.Services.Clinical
                 throw new ArgumentException(
                     "clinicalStatus é obrigatório quando a alergia " +
                     "não está marcada como entered-in-error.");
-            }
-
-            if (dto.Type is not null &&
-                dto.Type != "allergy" &&
-                dto.Type != "intolerance")
-            {
-                throw new ArgumentException(
-                    "type deve ser allergy ou intolerance.");
             }
 
             if (dto.Criticality is not null &&

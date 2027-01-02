@@ -1,3 +1,4 @@
+using IntegracaoDadosSaude.Api.Auditing;
 using IntegracaoDadosSaude.Api.Configuration;
 using IntegracaoDadosSaude.Api.Exceptions;
 
@@ -7,18 +8,14 @@ builder.Services.AddDatabase(builder.Configuration);
 builder.Services.AddDependencyInjection();
 builder.Services.AddCorsConfiguration();
 
-// Add services to the container.
-
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services.AddApiAudit();
 builder.Services.AddOpenApi();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
 var app = builder.Build();
-app.UseExceptionHandler();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -33,8 +30,11 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseRouting();
 app.UseCors("Frontend");
-
+app.UseMiddleware<ApiAuditMiddleware>();
+app.UseExceptionHandler();
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

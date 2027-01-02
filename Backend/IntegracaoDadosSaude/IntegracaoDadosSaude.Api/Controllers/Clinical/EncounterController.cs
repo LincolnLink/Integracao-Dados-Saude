@@ -21,9 +21,15 @@ namespace IntegracaoDadosSaude.Api.Controllers
         [ProducesResponseType(
             typeof(IEnumerable<EncounterDto>),
             StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> GetAll([FromQuery] Guid? patient = null)
         {
-            var encounters = await _service.GetAllAsync();
+            if (Request.Query.TryGetValue("patient", out var values) &&
+                (values.Count != 1 || patient == null || patient == Guid.Empty))
+                return BadRequest("Informe um único GUID válido em patient.");
+
+            var encounters = patient.HasValue
+                ? await _service.GetByPatientIdAsync(patient.Value)
+                : await _service.GetAllAsync();
             return Ok(encounters);
         }
 

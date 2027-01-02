@@ -19,6 +19,11 @@ namespace IntegracaoDadosSaude.Application.Validators.Organization
                 .NotEmpty()
                 .WithMessage("O nome da organização é obrigatório.");
 
+            RuleFor(x => x.Name).MaximumLength(200).WithName("name");
+            RuleForEach(x => x.Type).NotNull().WithMessage("Tipo de organização nulo.");
+            RuleForEach(x => x.Address).NotNull().WithMessage("Endereço nulo.");
+            RuleForEach(x => x.Telecom).NotNull().WithMessage("Contato nulo.");
+
             // O DTO inicia a lista vazia quando identifier é omitido.
             RuleFor(x => x.Identifier)
                 .NotNull()
@@ -37,6 +42,9 @@ namespace IntegracaoDadosSaude.Application.Validators.Organization
                     identifier.RuleFor(i => i.Value)
                         .NotEmpty()
                         .WithMessage("O value é obrigatório.");
+
+                    identifier.RuleFor(i => i.System).MaximumLength(200).WithName("identifier.system");
+                    identifier.RuleFor(i => i.Value).MaximumLength(100).WithName("identifier.value");
 
                     // As regras específicas só se aplicam ao identificador de CNPJ.
                     identifier.RuleFor(i => i.Value)

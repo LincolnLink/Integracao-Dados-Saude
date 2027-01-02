@@ -1,4 +1,4 @@
-﻿
+﻿using FluentValidation;
 using IntegracaoDadosSaude.Application.DTOs.Practitioner;
 using IntegracaoDadosSaude.Application.Interfaces;
 using IntegracaoDadosSaude.Domain.Entities;
@@ -12,10 +12,14 @@ namespace IntegracaoDadosSaude.Application.Services
         private readonly IPractitionerRepository _repository;
         private readonly IUnitOfWork _unitOfWork;
 
+        private readonly IValidator<CreatePractitionerDto> _validator;
+
         public PractitionerService(
+            IValidator<CreatePractitionerDto> validator,
             IPractitionerRepository repository,
             IUnitOfWork unitOfWork)
         {
+            _validator = validator;
             _repository = repository;
             _unitOfWork = unitOfWork;
         }
@@ -54,9 +58,9 @@ namespace IntegracaoDadosSaude.Application.Services
         // Somente a importação pode fornecer o ID. A API continua gerando um novo.
         private async Task<PractitionerDto?> SaveNewAsync(CreatePractitionerDto dto, Guid? sourceId)
         {
+            await _validator.ValidateAndThrowAsync(dto);
             if (sourceId == Guid.Empty) throw new ArgumentException("ID de origem vazio.");
             var id = sourceId ?? Guid.NewGuid();
-            ValidateResourceType(dto);
 
             await ValidateIdentifiersAsync(dto.Identifier, sourceId);
 
@@ -86,7 +90,7 @@ namespace IntegracaoDadosSaude.Application.Services
         public async Task<bool> UpdateAsync(
             Guid id, UpdatePractitionerDto dto)
         {
-            ValidateResourceType(dto);
+            await _validator.ValidateAndThrowAsync(dto);
 
             if (dto.Id is not null &&
                 (!Guid.TryParse(dto.Id, out var bodyId) ||
@@ -136,14 +140,6 @@ namespace IntegracaoDadosSaude.Application.Services
             await _unitOfWork.SaveChangesAsync();
 
             return true;
-        }
-
-        private static void ValidateResourceType(
-            CreatePractitionerDto dto)
-        {
-            if (dto.ResourceType != "Practitioner")
-                throw new ArgumentException(
-                    "O resourceType deve ser Practitioner.");
         }
 
         private async Task ValidateIdentifiersAsync(

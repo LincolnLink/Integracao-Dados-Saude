@@ -1,4 +1,5 @@
-﻿using IntegracaoDadosSaude.Application.DTOs.Clinical.Medication;
+﻿using FluentValidation;
+using IntegracaoDadosSaude.Application.DTOs.Clinical.Medication;
 using IntegracaoDadosSaude.Application.Interfaces.Clinical;
 using IntegracaoDadosSaude.Domain.Entities;
 using IntegracaoDadosSaude.Domain.Entities.Clinical;
@@ -18,13 +19,17 @@ namespace IntegracaoDadosSaude.Application.Services.Clinical
         private readonly IGenericRepository<Practitioner> _practitionerRepository;
         private readonly IUnitOfWork _unitOfWork;
 
+        private readonly IValidator<CreateMedicationRequestDto> _validator;
+
         public MedicationRequestService(
+            IValidator<CreateMedicationRequestDto> validator,
             IMedicationRequestRepository medicationRequestRepository,
             IGenericRepository<Patient> patientRepository,
             IGenericRepository<Encounter> encounterRepository,
             IGenericRepository<Practitioner> practitionerRepository,
             IUnitOfWork unitOfWork)
         {
+            _validator = validator;
             _medicationRequestRepository = medicationRequestRepository;
             _patientRepository = patientRepository;
             _encounterRepository = encounterRepository;
@@ -71,6 +76,7 @@ namespace IntegracaoDadosSaude.Application.Services.Clinical
         public async Task<MedicationRequestDto> CreateAsync(
             CreateMedicationRequestDto dto)
         {
+            await _validator.ValidateAndThrowAsync(dto);
             var medication = await InsertAsync(
                 Guid.NewGuid(),
                 dto,
@@ -83,12 +89,7 @@ namespace IntegracaoDadosSaude.Application.Services.Clinical
             MedicationRequestDto dto,
             IReadOnlyDictionary<string, Guid> references)
         {
-            if (dto.ResourceType != "MedicationRequest")
-            {
-                throw new ArgumentException(
-                    "O resourceType deve ser MedicationRequest.");
-            }
-
+            await _validator.ValidateAndThrowAsync(dto);
             var id = Id(dto.Id);
 
             if (await GetByIdAsync(id) is { } existing)
@@ -127,6 +128,7 @@ namespace IntegracaoDadosSaude.Application.Services.Clinical
             Guid id,
             UpdateMedicationRequestDto dto)
         {
+            await _validator.ValidateAndThrowAsync(dto);
             if (Id(dto.Id) != id)
             {
                 throw new ArgumentException(
@@ -151,40 +153,6 @@ namespace IntegracaoDadosSaude.Application.Services.Clinical
             CreateMedicationRequestDto dto,
             IReadOnlyDictionary<string, Guid>? references)
         {
-            if (dto.ResourceType != "MedicationRequest")
-            {
-                throw new ArgumentException(
-                    "O resourceType deve ser MedicationRequest.");
-            }
-
-            if (dto.Status is not
-                ("active" or
-                 "on-hold" or
-                 "cancelled" or
-                 "completed" or
-                 "entered-in-error" or
-                 "stopped" or
-                 "draft" or
-                 "unknown"))
-            {
-                throw new ArgumentException(
-                    "Status da prescrição inválido.");
-            }
-
-            if (dto.Intent is not
-                ("proposal" or
-                 "plan" or
-                 "order" or
-                 "original-order" or
-                 "reflex-order" or
-                 "filler-order" or
-                 "instance-order" or
-                 "option"))
-            {
-                throw new ArgumentException(
-                    "Intent da prescrição inválido.");
-            }
-
             if (dto.DosageInstruction is { } doses &&
                 (doses.Length == 0 ||
                  doses.Any(d =>

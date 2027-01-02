@@ -13,6 +13,7 @@
                         .WithOrigins(
                             "http://localhost:5173",
                             "http://localhost:4200")
+                        .WithExposedHeaders("X-Request-Id", "X-Audit-Status")
                         .AllowAnyHeader()
                         .AllowAnyMethod();
                 });

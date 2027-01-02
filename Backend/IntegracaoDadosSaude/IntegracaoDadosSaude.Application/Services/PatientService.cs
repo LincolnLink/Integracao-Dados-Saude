@@ -1,4 +1,4 @@
-﻿
+﻿using FluentValidation;
 using IntegracaoDadosSaude.Application.DTOs.Patient;
 using IntegracaoDadosSaude.Application.Interfaces;
 using IntegracaoDadosSaude.Domain.Entities;
@@ -13,10 +13,14 @@ namespace IntegracaoDadosSaude.Application.Services
         private readonly IPatientRepository _repository;
         private readonly IUnitOfWork _unitOfWork;
 
+        private readonly IValidator<CreatePatientDto> _validator;
+
         public PatientService(
+            IValidator<CreatePatientDto> validator,
             IPatientRepository repository,
             IUnitOfWork unitOfWork)
         {
+            _validator = validator;
             _repository = repository;
             _unitOfWork = unitOfWork;
         }
@@ -53,6 +57,7 @@ namespace IntegracaoDadosSaude.Application.Services
 
         public async Task<PatientDto> CreateAsync(CreatePatientDto dto)
         {
+            await _validator.ValidateAndThrowAsync(dto);
             var patient = MapPatient(dto, Guid.NewGuid());
             await InsertAsync(patient);
             return ToDto(patient);
@@ -60,6 +65,7 @@ namespace IntegracaoDadosSaude.Application.Services
 
         public async Task<bool> ImportAsync(PatientDto dto)
         {
+            await _validator.ValidateAndThrowAsync(dto);
             ArgumentNullException.ThrowIfNull(dto);
             if (!Guid.TryParseExact(dto.Id, "D", out var id) || id == Guid.Empty)
                 throw new ArgumentException("Patient.id deve conter o GUID de origem do Synthea.");
@@ -94,7 +100,6 @@ namespace IntegracaoDadosSaude.Application.Services
 
         private static Patient MapPatient(CreatePatientDto dto, Guid id)
         {
-            ValidateResourceType(dto);
             return new Patient
             {
                 Id = id,
@@ -108,7 +113,7 @@ namespace IntegracaoDadosSaude.Application.Services
 
         public async Task<bool> UpdateAsync(Guid id, UpdatePatientDto dto)
         {
-            ValidateResourceType(dto);
+            await _validator.ValidateAndThrowAsync(dto);
 
             if (dto.Id is not null &&
                 (!Guid.TryParse(dto.Id, out var bodyId) ||
@@ -150,13 +155,6 @@ namespace IntegracaoDadosSaude.Application.Services
             await _unitOfWork.SaveChangesAsync();
 
             return true;
-        }
-
-        private static void ValidateResourceType(CreatePatientDto dto)
-        {
-            if (dto.ResourceType != "Patient")
-                throw new ArgumentException(
-                    "O resourceType deve ser Patient.");
         }
 
         private static List<PatientName> MapNames(List<HumanNameDto> names, Guid patientId)

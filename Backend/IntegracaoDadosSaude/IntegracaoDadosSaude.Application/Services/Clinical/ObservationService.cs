@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using FluentValidation;
+using System.Text.Json;
 using IntegracaoDadosSaude.Application.DTOs.Clinical.Observation;
 using IntegracaoDadosSaude.Application.Interfaces.Clinical;
 using IntegracaoDadosSaude.Domain.Entities;
@@ -16,10 +17,15 @@ public class ObservationService : IObservationService
     private readonly IGenericRepository<Encounter> _encounters;
     private readonly IUnitOfWork _unitOfWork;
 
-    public ObservationService(IObservationRepository repository,
+    private readonly IValidator<CreateObservationDto> _validator;
+
+    public ObservationService(
+        IValidator<CreateObservationDto> validator,
+        IObservationRepository repository,
         IGenericRepository<Patient> patients, IGenericRepository<Encounter> encounters,
         IUnitOfWork unitOfWork)
     {
+        _validator = validator;
         _repository = repository;
         _patients = patients;
         _encounters = encounters;
@@ -40,6 +46,7 @@ public class ObservationService : IObservationService
 
     public async Task<ObservationDto> CreateAsync(CreateObservationDto dto)
     {
+        await _validator.ValidateAndThrowAsync(dto);
         var item = MapObservation(dto, Guid.NewGuid(), null);
         await InsertAsync(item);
         return ToDto(item);
@@ -48,6 +55,7 @@ public class ObservationService : IObservationService
     // O importador deve verificar previamente o relatório FHIR do lote e resolver o índice.
     public async Task<bool> ImportAsync(ObservationDto dto, IReadOnlyDictionary<string, Guid> references)
     {
+        await _validator.ValidateAndThrowAsync(dto);
         ArgumentNullException.ThrowIfNull(dto);
         ArgumentNullException.ThrowIfNull(references);
         if (!Guid.TryParse(dto.Id, out var id) || id == Guid.Empty)
@@ -75,6 +83,7 @@ public class ObservationService : IObservationService
 
     public async Task<bool> UpdateAsync(Guid id, UpdateObservationDto dto)
     {
+        await _validator.ValidateAndThrowAsync(dto);
         ArgumentNullException.ThrowIfNull(dto);
         if (dto.Id != null && (!Guid.TryParse(dto.Id, out var bodyId) || id != bodyId))
             throw new ArgumentException("O ID do JSON deve corresponder ao ID da URL.");
@@ -138,10 +147,6 @@ public class ObservationService : IObservationService
         IReadOnlyDictionary<string, Guid>? references)
     {
         ArgumentNullException.ThrowIfNull(dto);
-        if (dto.ResourceType != "Observation")
-            throw new ArgumentException("O resourceType deve ser Observation.");
-        if (string.IsNullOrWhiteSpace(dto.Status))
-            throw new ArgumentException("O status é obrigatório.");
         if (dto.Category is { Count: > 1 } || dto.Category is { Count: 1 } && dto.Category[0] == null)
             throw new ArgumentException("Informe no máximo uma categoria válida.");
         var category = dto.Category?.FirstOrDefault();
@@ -149,10 +154,6 @@ public class ObservationService : IObservationService
             throw new ArgumentException("O modelo atual não armazena category.text.");
         var cat = ObservationCodingRules.Single(category, "category");
         var val = ObservationCodingRules.Single(dto.ValueCodeableConcept, "valueCodeableConcept");
-        int count = (dto.ValueQuantity != null ? 1 : 0) +
-                    (dto.ValueCodeableConcept != null ? 1 : 0) +
-                    (dto.ValueString != null ? 1 : 0);
-        if (count > 1) throw new ArgumentException("Informe somente um tipo de value[x].");
         if (dto.ValueString != null && string.IsNullOrWhiteSpace(dto.ValueString))
             throw new ArgumentException("valueString não pode estar vazio.");
         CheckQuantity(dto.ValueQuantity, "valueQuantity");

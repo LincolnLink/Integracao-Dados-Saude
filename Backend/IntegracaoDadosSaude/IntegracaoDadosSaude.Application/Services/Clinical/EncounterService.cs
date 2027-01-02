@@ -1,4 +1,4 @@
-﻿
+﻿using FluentValidation;
 using IntegracaoDadosSaude.Application.DTOs.Encounter;
 using IntegracaoDadosSaude.Application.Interfaces;
 using IntegracaoDadosSaude.Domain.Entities;
@@ -18,7 +18,10 @@ namespace IntegracaoDadosSaude.Application.Services
         private readonly IGenericRepository<PractitionerRole> _roles;
         private readonly IUnitOfWork _unitOfWork;
 
+        private readonly IValidator<CreateEncounterDto> _validator;
+
         public EncounterService(
+            IValidator<CreateEncounterDto> validator,
             IEncounterRepository repository,
             IUnitOfWork unitOfWork,
             IGenericRepository<Patient> patients,
@@ -26,6 +29,7 @@ namespace IntegracaoDadosSaude.Application.Services
             IGenericRepository<Practitioner> practitioners,
             IGenericRepository<PractitionerRole> roles)
         {
+            _validator = validator;
             _repository = repository;
             _unitOfWork = unitOfWork;
             _patients = patients;
@@ -62,6 +66,7 @@ namespace IntegracaoDadosSaude.Application.Services
         // Somente a importação pode fornecer o ID. A API continua gerando um novo.
         private async Task<EncounterDto?> SaveNewAsync(CreateEncounterDto dto, Guid? sourceId)
         {
+            await _validator.ValidateAndThrowAsync(dto);
             if (sourceId == Guid.Empty) throw new ArgumentException("ID de origem vazio.");
             var id = sourceId ?? Guid.NewGuid();
             ValidateDto(dto);
@@ -85,6 +90,7 @@ namespace IntegracaoDadosSaude.Application.Services
         public async Task<bool> UpdateAsync(
             Guid id, UpdateEncounterDto dto)
         {
+            await _validator.ValidateAndThrowAsync(dto);
             ValidateDto(dto);
 
             if (dto.Id is not null &&
@@ -151,19 +157,6 @@ namespace IntegracaoDadosSaude.Application.Services
 
         private static void ValidateDto(CreateEncounterDto dto)
         {
-            if (dto.ResourceType != "Encounter")
-                throw new ArgumentException(
-                    "O resourceType deve ser Encounter.");
-
-            if (string.IsNullOrWhiteSpace(dto.Status))
-                throw new ArgumentException(
-                    "O status é obrigatório.");
-
-            if (dto.Class is null ||
-                string.IsNullOrWhiteSpace(dto.Class.Code))
-                throw new ArgumentException(
-                    "O código da classe do atendimento é obrigatório.");
-
             ValidatePeriod(dto.Period);
         }
 

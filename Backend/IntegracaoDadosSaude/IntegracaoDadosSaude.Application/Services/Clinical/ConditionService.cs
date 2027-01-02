@@ -1,4 +1,4 @@
-﻿
+﻿using FluentValidation;
 using IntegracaoDadosSaude.Application.DTOs.Clinical.Condition;
 using IntegracaoDadosSaude.Application.Interfaces.Clinical;
 using IntegracaoDadosSaude.Domain.Entities;
@@ -17,12 +17,16 @@ namespace IntegracaoDadosSaude.Application.Services.Clinical
         private readonly IGenericRepository<Encounter> _encounters;
         private readonly IUnitOfWork _unitOfWork;
 
+        private readonly IValidator<CreateConditionDto> _validator;
+
         public ConditionService(
+            IValidator<CreateConditionDto> validator,
             IConditionRepository repository,
             IGenericRepository<Patient> patients,
             IGenericRepository<Encounter> encounters,
             IUnitOfWork unitOfWork)
         {
+            _validator = validator;
             _repository = repository;
             _patients = patients;
             _encounters = encounters;
@@ -64,6 +68,7 @@ namespace IntegracaoDadosSaude.Application.Services.Clinical
         // Somente a importação pode fornecer o ID. A API continua gerando um novo.
         private async Task<ConditionDto?> SaveNewAsync(CreateConditionDto dto, Guid? sourceId)
         {
+            await _validator.ValidateAndThrowAsync(dto);
             if (sourceId == Guid.Empty) throw new ArgumentException("ID de origem vazio.");
             var id = sourceId ?? Guid.NewGuid();
             ValidateDto(dto);
@@ -87,6 +92,7 @@ namespace IntegracaoDadosSaude.Application.Services.Clinical
         public async Task<bool> UpdateAsync(
             Guid id, UpdateConditionDto dto)
         {
+            await _validator.ValidateAndThrowAsync(dto);
             ValidateDto(dto);
 
             if (dto.Id is not null &&
@@ -207,10 +213,6 @@ namespace IntegracaoDadosSaude.Application.Services.Clinical
 
         private static void ValidateDto(CreateConditionDto dto)
         {
-            if (dto.ResourceType != "Condition")
-                throw new ArgumentException(
-                    "O resourceType deve ser Condition.");
-
             ReadReference(dto.Subject?.Reference, "Patient");
 
             if (dto.Encounter is not null)

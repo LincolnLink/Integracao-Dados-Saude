@@ -1,4 +1,14 @@
-﻿using FluentValidation;
+﻿using IntegracaoDadosSaude.Application.DTOs.Clinical.Allergy;
+using IntegracaoDadosSaude.Application.DTOs.Clinical.Condition;
+using IntegracaoDadosSaude.Application.DTOs.Clinical.Immunization;
+using IntegracaoDadosSaude.Application.DTOs.Clinical.Medication;
+using IntegracaoDadosSaude.Application.DTOs.Clinical.Observation;
+using IntegracaoDadosSaude.Application.DTOs.Clinical.Procedure;
+using IntegracaoDadosSaude.Application.DTOs.Encounter;
+using IntegracaoDadosSaude.Application.DTOs.Patient;
+using IntegracaoDadosSaude.Application.DTOs.Practitioner;
+using IntegracaoDadosSaude.Application.Validators.Resources;
+using FluentValidation;
 using IntegracaoDadosSaude.Application.DTOs.Organization;
 using IntegracaoDadosSaude.Application.Interfaces;
 using IntegracaoDadosSaude.Application.Interfaces.Auditing;
@@ -54,6 +64,18 @@ namespace IntegracaoDadosSaude.Api.Configuration
             services.AddScoped<IValidator<CreateOrganizationDto>, CreateOrganizationDtoValidator>();
             services.AddScoped<IValidator<UpdateOrganizationDto>, UpdateOrganizationDtoValidator>();
 
+
+            // Os DTOs de atualização destes recursos herdam do DTO de criação.
+            services.AddScoped<IValidator<CreatePatientDto>, PatientDtoValidator>();
+            services.AddScoped<IValidator<CreatePractitionerDto>, PractitionerDtoValidator>();
+            services.AddScoped<IValidator<CreateAllergyIntoleranceDto>, AllergyIntoleranceDtoValidator>();
+            services.AddScoped<IValidator<CreateConditionDto>, ConditionDtoValidator>();
+            services.AddScoped<IValidator<CreateEncounterDto>, EncounterDtoValidator>();
+            services.AddScoped<IValidator<CreateObservationDto>, ObservationDtoValidator>();
+            services.AddScoped<IValidator<CreateProcedureDto>, ProcedureDtoValidator>();
+            services.AddScoped<IValidator<CreateImmunizationDto>, ImmunizationDtoValidator>();
+            services.AddScoped<IValidator<CreateMedicationAdministrationDto>, MedicationAdministrationDtoValidator>();
+            services.AddScoped<IValidator<CreateMedicationRequestDto>, MedicationRequestDtoValidator>();
 
             // Services - Auditoria
             services.AddScoped<IAccessLogService, AccessLogService>();

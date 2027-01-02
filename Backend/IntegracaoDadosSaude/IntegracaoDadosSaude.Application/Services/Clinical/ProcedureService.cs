@@ -1,4 +1,5 @@
-﻿using IntegracaoDadosSaude.Application.DTOs.Clinical.Procedure;
+﻿using FluentValidation;
+using IntegracaoDadosSaude.Application.DTOs.Clinical.Procedure;
 using IntegracaoDadosSaude.Application.Interfaces.Clinical;
 using IntegracaoDadosSaude.Domain.Entities;
 using IntegracaoDadosSaude.Domain.Entities.Clinical;
@@ -15,12 +16,16 @@ namespace IntegracaoDadosSaude.Application.Services.Clinical
         private readonly IGenericRepository<Encounter> _encounterRepository;
         private readonly IUnitOfWork _unitOfWork;
 
+        private readonly IValidator<CreateProcedureDto> _validator;
+
         public ProcedureService(
+            IValidator<CreateProcedureDto> validator,
             IProcedureRepository procedureRepository,
             IGenericRepository<Patient> patientRepository,
             IGenericRepository<Encounter> encounterRepository,
             IUnitOfWork unitOfWork)
         {
+            _validator = validator;
             _procedureRepository = procedureRepository;
             _patientRepository = patientRepository;
             _encounterRepository = encounterRepository;
@@ -72,6 +77,7 @@ namespace IntegracaoDadosSaude.Application.Services.Clinical
         // Somente a importação pode fornecer o ID. A API continua gerando um novo.
         private async Task<ProcedureDto?> SaveNewAsync(CreateProcedureDto dto, Guid? sourceId)
         {
+            await _validator.ValidateAndThrowAsync(dto);
             if (sourceId == Guid.Empty) throw new ArgumentException("ID de origem vazio.");
             var id = sourceId ?? Guid.NewGuid();
             var procedure = new Procedure
@@ -97,6 +103,7 @@ namespace IntegracaoDadosSaude.Application.Services.Clinical
             Guid id,
             UpdateProcedureDto dto)
         {
+            await _validator.ValidateAndThrowAsync(dto);
             var procedure = await _procedureRepository
                 .GetByIdForUpdateAsync(id);
 
@@ -121,26 +128,6 @@ namespace IntegracaoDadosSaude.Application.Services.Clinical
             Procedure procedure,
             CreateProcedureDto dto)
         {
-            if (dto.ResourceType != "Procedure")
-            {
-                throw new ArgumentException(
-                    "O resourceType deve ser Procedure.");
-            }
-
-            if (dto.Status is not
-                ("preparation" or
-                 "in-progress" or
-                 "not-done" or
-                 "on-hold" or
-                 "stopped" or
-                 "completed" or
-                 "entered-in-error" or
-                 "unknown"))
-            {
-                throw new ArgumentException(
-                    "Status do procedimento inválido.");
-            }
-
             if (dto.Code?.Coding is { Count: > 1 })
             {
                 throw new ArgumentException(
